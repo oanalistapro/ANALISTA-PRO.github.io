@@ -1695,23 +1695,11 @@ button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}butt
 #analistasAdminPanel input[type=color]{height:44px;padding:3px}#analistasAdminPanel input[type=file]{width:100%;margin-top:7px}.adm-actions{display:flex;gap:8px;flex-wrap:wrap}.adm-actions button{flex:1;min-width:120px}.ap-order{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.ap-order button{font-size:11px;padding:8px 9px;background:#18212d;color:#fff;border:1px solid #2d3a4c}.ap-order button.sel{background:var(--app-accent);color:#031018}.ap-preview{height:110px;border-radius:15px;background-size:cover;background-position:center;border:1px solid #27303d;margin-top:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.ap-preview img{max-height:100%;max-width:100%;object-fit:contain}.ap-note{font-size:11px;color:var(--muted);line-height:1.4}.ap-switch{display:flex;align-items:center;justify-content:space-between;background:#111a26;padding:10px 12px;border-radius:13px;margin:8px 0}.ap-switch input{width:20px;height:20px}.ap-item{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;background:#111a26;border:1px solid #273449;border-radius:14px;padding:8px;margin:6px 0}.ap-item-main{display:flex;align-items:center;gap:7px;min-width:0}.ap-item-main button{min-width:0}.ap-move{display:flex;gap:4px}.ap-move button{padding:5px 8px;font-size:12px;background:#1b2635;color:#fff}.ap-size{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}.ap-size select{margin:0;padding:6px;font-size:11px}.ap-drag{cursor:grab;user-select:none}.ap-drag:active{cursor:grabbing}.ap-item.dragover{outline:2px solid var(--app-accent)}
 @media(max-width:850px){#app .top{padding-bottom:72px}.topin{display:block}.topin>div:first-child{text-align:center}.topin>.nav{position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:rgba(7,10,16,.94);border:1px solid #263142;border-radius:20px;padding:8px;justify-content:space-around;gap:4px;overflow-x:auto;flex-wrap:nowrap;box-shadow:0 12px 35px #000b;backdrop-filter:blur(16px)}#app .nav button{flex:0 0 52px;width:52px;height:52px}#app .nav button:after{top:55px;font-size:8px}.wrap{padding:12px}.grid{gap:10px}}
 </style>
-<button aria-label="Personalizar aplicativo" id="analistasAdminFab" data-tip="Personalizar aplicativo">⚙</button>
-<div id="analistasAdminPanel">
-<div class="split"><div><h3>🎨 Personalizar aplicativo</h3><div class="ap-note">Somente o ADM pode alterar a aparência e a posição dos atalhos.</div></div><button class="ghost" id="apClose" type="button" aria-label="Fechar" data-tip="Fechar">✕</button></div>
-<div class="admrow"><label>Cor principal<input id="apAccent" type="color" value="#18c8ff"/></label><label>Cor secundária<input id="apAccent2" type="color" value="#79e3ff"/></label></div>
-<div class="admfull"><label>Foto de fundo do celular</label><input accept="image/*" id="apBgFile" type="file"/><div class="ap-preview" id="apBgPreview">Escolha uma foto</div></div>
-<div class="admfull"><label>Logo/foto do aplicativo</label><input accept="image/*" id="apLogoFile" type="file"/><div class="ap-preview" id="apLogoPreview">Escolha uma foto</div></div>
-<div class="ap-switch"><span>Usar foto como fundo</span><input checked="" id="apUseBg" type="checkbox"/></div>
-<div class="admfull"><label>Formato dos atalhos</label><select id="apShape"><option value="circle">Bolinha</option><option value="square">Quadrado arredondado</option><option value="pill">Pílula</option></select></div>
-<div class="admfull"><label>Botões: arraste para mudar de lugar e escolha o tamanho de cada um</label><div class="ap-order" id="apOrder" style="display:block"></div></div>
-<div class="adm-actions"><button id="apApply">Salvar alterações</button><button class="ghost" id="apReset">Restaurar padrão</button></div>
-<div class="ap-note" style="margin-top:10px">As alterações visuais são aplicadas imediatamente. O ADM continua sendo o único responsável pelas configurações.</div>
-</div>
 <script id="analistas-pro-app-customizer">(function(){
 const KEY='analistas_pro_visual_custom_v1';
 const nav=document.querySelector('#app .nav');
 const fab=document.getElementById('analistasAdminFab'),panel=document.getElementById('analistasAdminPanel');
-if(!nav||!fab||!panel)return;
+if(!nav)return; /* painel e botão ⚙ removidos: o visual salvo e os apelidos do menu continuam sendo aplicados */
 const defaults={accent:'#18c8ff',accent2:'#79e3ff',bg:'',logo:'',useBg:true,shape:'circle',order:[],sizes:{}};
 let cfg=Object.assign({},defaults);try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 function isAdm(){try{return !!(firebase.auth().currentUser && current && firebase.auth().currentUser.uid===current.uid && isAdmin===true)}catch(e){return false}}
@@ -1726,15 +1714,15 @@ function apply(){
 function save(){localStorage.setItem(KEY,JSON.stringify(cfg));apply()}
 function fileRead(input,cb){const f=input&&input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)}
 function renderOrder(){const box=document.getElementById('apOrder');if(!box)return;box.innerHTML='';const arr=[...nav.querySelectorAll('button')];let order=cfg.order&&cfg.order.length?cfg.order.slice():arr.map(b=>b.dataset.page||b.id);const sizeOptions=[['small','Pequeno',44],['medium','Médio',58],['large','Grande',76],['xlarge','Muito grande',92]];order.forEach((k,idx)=>{const b=arr.find(x=>(x.dataset.page||x.id)===k);if(!b)return;const item=document.createElement('div');item.className='ap-item';item.draggable=true;item.dataset.key=k;const main=document.createElement('div');main.className='ap-item-main';const name=document.createElement('span');name.className='ap-drag';name.textContent=(b.dataset.short||b.textContent||k).replace(/\s+/g,' ').trim();main.appendChild(name);const controls=document.createElement('div');controls.className='ap-size';const sel=document.createElement('select');const cur=(cfg.sizes&&cfg.sizes[k]&&cfg.sizes[k].w)||58;sizeOptions.forEach(o=>{const opt=document.createElement('option');opt.value=o[2];opt.textContent=o[1];if(Number(cur)===o[2])opt.selected=true;sel.appendChild(opt)});sel.onchange=()=>{const n=Number(sel.value);cfg.sizes=cfg.sizes||{};cfg.sizes[k]={w:n,h:n};apply();renderOrder()};controls.appendChild(sel);main.appendChild(controls);const mv=document.createElement('div');mv.className='ap-move';const up=document.createElement('button');up.textContent='↑';up.onclick=()=>moveTo(idx,idx-1);const down=document.createElement('button');down.textContent='↓';down.onclick=()=>moveTo(idx,idx+1);mv.append(up,down);item.append(main,mv);item.ondragstart=e=>{e.dataTransfer.setData('text/plain',k);item.classList.add('dragging')};item.ondragend=()=>item.classList.remove('dragging');item.ondragover=e=>{e.preventDefault();item.classList.add('dragover')};item.ondragleave=()=>item.classList.remove('dragover');item.ondrop=e=>{e.preventDefault();item.classList.remove('dragover');const from=order.indexOf(e.dataTransfer.getData('text/plain'));if(from<0||from===idx)return;const moved=order.splice(from,1)[0];order.splice(idx,0,moved);cfg.order=order;apply();renderOrder()};box.appendChild(item)});function moveTo(from,to){if(to<0||to>=order.length)return;const moved=order.splice(from,1)[0];order.splice(to,0,moved);cfg.order=order;apply();renderOrder()}}
-function open(){if(!isAdm())return;panel.classList.add('open');fab.textContent='✕';document.getElementById('apAccent').value=cfg.accent||defaults.accent;document.getElementById('apAccent2').value=cfg.accent2||defaults.accent2;document.getElementById('apUseBg').checked=cfg.useBg!==false;document.getElementById('apShape').value=cfg.shape||'circle';document.getElementById('apBgPreview').style.backgroundImage=cfg.bg?'url('+cfg.bg+')':'';document.getElementById('apBgPreview').textContent=cfg.bg?'':'Escolha uma foto';document.getElementById('apLogoPreview').style.backgroundImage=cfg.logo?'url('+cfg.logo+')':'';document.getElementById('apLogoPreview').textContent=cfg.logo?'':'Escolha uma foto';renderOrder()}
-function close(){panel.classList.remove('open');fab.textContent='⚙'}
+function open(){if(!panel||!fab||!isAdm())return;panel.classList.add('open');fab.textContent='✕';document.getElementById('apAccent').value=cfg.accent||defaults.accent;document.getElementById('apAccent2').value=cfg.accent2||defaults.accent2;document.getElementById('apUseBg').checked=cfg.useBg!==false;document.getElementById('apShape').value=cfg.shape||'circle';document.getElementById('apBgPreview').style.backgroundImage=cfg.bg?'url('+cfg.bg+')':'';document.getElementById('apBgPreview').textContent=cfg.bg?'':'Escolha uma foto';document.getElementById('apLogoPreview').style.backgroundImage=cfg.logo?'url('+cfg.logo+')':'';document.getElementById('apLogoPreview').textContent=cfg.logo?'':'Escolha uma foto';renderOrder()}
+function close(){if(!panel||!fab)return;panel.classList.remove('open');fab.textContent='⚙'}
 [...nav.querySelectorAll('button')].forEach(b=>{const k=b.dataset.page||b.id;b.dataset.short=({dashboard:'Início',ranking:'Ranking',lancamento:'Quedas',equipes:'Times',analise:'Análise',config:'Config',campeonatos:'Camp',dicas:'Dicas',faleadm:'ADM',admin:'Admin',pixAdminNav:'PIX',logout:'Sair'})[k]||b.textContent.trim().slice(0,8)});
-document.getElementById('apAccent').oninput=e=>{cfg.accent=e.target.value;apply()};document.getElementById('apAccent2').oninput=e=>{cfg.accent2=e.target.value;apply()};document.getElementById('apUseBg').onchange=e=>{cfg.useBg=e.target.checked;apply()};document.getElementById('apShape').onchange=e=>{cfg.shape=e.target.value;apply()};
+if(panel&&fab){document.getElementById('apAccent').oninput=e=>{cfg.accent=e.target.value;apply()};document.getElementById('apAccent2').oninput=e=>{cfg.accent2=e.target.value;apply()};document.getElementById('apUseBg').onchange=e=>{cfg.useBg=e.target.checked;apply()};document.getElementById('apShape').onchange=e=>{cfg.shape=e.target.value;apply()};
 document.getElementById('apBgFile').onchange=e=>fileRead(e.target,r=>{cfg.bg=r;document.getElementById('apBgPreview').style.backgroundImage='url('+r+')';document.getElementById('apBgPreview').textContent='';apply()});
 document.getElementById('apLogoFile').onchange=e=>fileRead(e.target,r=>{cfg.logo=r;document.getElementById('apLogoPreview').style.backgroundImage='url('+r+')';document.getElementById('apLogoPreview').textContent='';apply()});
 document.getElementById('apApply').onclick=()=>{save();close();(window.APUI?APUI.avisar:alert)('Visual salvo pelo ADM.')};document.getElementById('apReset').onclick=async()=>{if(await (window.APUI?APUI.confirmarPerigo:confirm)('Restaurar o visual padrão?')){cfg=Object.assign({},defaults);localStorage.removeItem(KEY);apply();open()}};document.getElementById('apClose').onclick=close;fab.onclick=()=>panel.classList.contains('open')?close():open();
-const obs=new MutationObserver(()=>{fab.style.display=isAdm()?'block':'none'});obs.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-window.addEventListener('load',()=>{apply();fab.style.display=isAdm()?'block':'none'});setTimeout(()=>{apply();fab.style.display=isAdm()?'block':'none'},500);
+const obs=new MutationObserver(()=>{fab.style.display=isAdm()?'block':'none'});obs.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});}
+window.addEventListener('load',()=>{apply();if(fab)fab.style.display=isAdm()?'block':'none'});setTimeout(()=>{apply();if(fab)fab.style.display=isAdm()?'block':'none'},500);
 })();</script><script>
 /* ANALISTAS PRO V6 — central administrativa sincronizada no Firestore */
 (()=>{
@@ -3405,11 +3393,6 @@ html.ap-custom-theme input,html.ap-custom-theme select,html.ap-custom-theme text
 #ap-global-theme-dialog .apgt-actions{display:flex;gap:8px;flex-wrap:wrap}#ap-global-theme-dialog .apgt-actions button{flex:1}
 @media(prefers-reduced-motion:reduce){#ap-global-theme-dialog *{animation:none!important}}
 </style>
-<button type="button" id="ap-global-theme-launch" aria-label="Personalizar cores do aplicativo" data-tip="Personalizar cores">🎨</button>
-<div id="ap-global-theme-dialog" role="dialog" aria-modal="true" aria-label="Personalizar aplicativo">
-<div class="apgt-panel"><h2>🎨 Meu tema do ANALISTA PRO</h2><p>Personalize as cores de todo o aplicativo. Sua conta começa com o tema original. As escolhas ficam salvas neste aparelho e não mudam o tema de outras contas.</p>
-<div class="apgt-presets" id="apgt-presets"></div><div class="apgt-colors" id="apgt-colors"></div>
-<div class="apgt-actions"><button type="button" id="apgt-reset">Original</button><button type="button" id="apgt-close">Cancelar</button><button type="button" id="apgt-save">Salvar cores</button></div><p id="apgt-status" aria-live="polite"></p></div></div>
 <script>
 (()=>{'use strict';
 const defaults={bg:'#07090d',panel:'#10141b',panel2:'#151b24',accent:'#ff9d1a',text:'#f5f7fa',line:'#27303d',muted:'#a7b0be'};
@@ -3423,7 +3406,8 @@ const colorOK=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
 const valid=o=>o&&typeof o==='object'&&keys.every(k=>colorOK(o[k]));
 function apply(t){if(!valid(t)){root.classList.remove('ap-custom-theme');keys.forEach(k=>root.style.removeProperty('--ap-custom-'+k));return}keys.forEach(k=>root.style.setProperty('--ap-custom-'+k,t[k]));root.style.setProperty('--ap-button-text',parseInt(t.accent.slice(1,3),16)*.299+parseInt(t.accent.slice(3,5),16)*.587+parseInt(t.accent.slice(5,7),16)*.114>155?'#111111':'#ffffff');root.classList.add('ap-custom-theme')}
 function sync(){dialog.querySelectorAll('[data-apgt]').forEach(el=>el.value=draft[el.dataset.apgt])}
-function load(){const u=current();const next=u?.uid||null;if(next===uid)return;uid=next;launch.style.display=uid?'block':'none';dialog.style.display='none';saved=null;try{if(key()){const v=JSON.parse(localStorage.getItem(key()));if(valid(v))saved=v}}catch(e){}draft={...(saved||defaults)};apply(saved)}
+function load(){const u=current();const next=u?.uid||null;if(next===uid)return;uid=next;if(launch)launch.style.display=uid?'block':'none';if(dialog)dialog.style.display='none';saved=null;try{if(key()){const v=JSON.parse(localStorage.getItem(key()));if(valid(v))saved=v}}catch(e){}draft={...(saved||defaults)};apply(saved)}
+if(launch&&dialog){ /* botão 🎨 e diálogo removidos: só o tema salvo continua sendo aplicado */
 Object.entries(themes).forEach(([name,colors])=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{draft=colors?Object.fromEntries(keys.map((k,i)=>[k,colors[i]])):{...defaults};apply(colors?draft:null);sync()};document.getElementById('apgt-presets').append(b)});
 const labels={bg:'Fundo',panel:'Cartões',panel2:'Campos',accent:'Destaques',text:'Textos',line:'Bordas',muted:'Texto secundário'};
 keys.forEach(k=>{const l=document.createElement('label');l.textContent=labels[k];const i=document.createElement('input');i.type='color';i.dataset.apgt=k;i.value=defaults[k];i.addEventListener('input',()=>{draft[k]=i.value;apply(draft)});l.append(i);document.getElementById('apgt-colors').append(l)});
@@ -3433,6 +3417,7 @@ document.getElementById('apgt-reset').onclick=()=>{draft={...defaults};sync();ap
 document.getElementById('apgt-save').onclick=()=>{try{if(!key())throw Error('Entre na sua conta primeiro.');localStorage.setItem(key(),JSON.stringify(draft));saved={...draft};apply(saved);status.textContent='Cores salvas neste aparelho.';setTimeout(()=>dialog.style.display='none',500)}catch(e){status.textContent=e.message}};
 dialog.addEventListener('click',e=>{if(e.target===dialog){apply(saved);dialog.style.display='none'}});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.style.display==='flex'){apply(saved);dialog.style.display='none'}});
+}
 let subscribed=false;function watch(){const a=auth();if(a&&!subscribed){subscribed=true;a.onAuthStateChanged(load)}load()};watch();const poll=setInterval(()=>{watch();if(subscribed)clearInterval(poll)},1200);setTimeout(()=>clearInterval(poll),30000);
 })();
 </script>
@@ -4259,16 +4244,6 @@ body.ap-native-installed #downloadApkBtn,body.ap-native-installed #downloadApkIn
 
 
 <!-- INTEGRAÇÃO ANALISTA PRO → CENTRAL ADM -->
-<button
-  id="conectarCentralADM"
-  type="button"
-  style="position:fixed;right:12px;bottom:85px;
-  z-index:999999;background:#2563eb;color:white;
-  border:1px solid #60a5fa;border-radius:12px;
-  padding:13px 17px;font-weight:800;cursor:pointer;
-  box-shadow:0 6px 25px #0008"
->🔗 Conectar Central ADM</button>
-
 <script type="module">
 import {initializeApp,getApps}
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
@@ -4333,11 +4308,12 @@ async function enviar(user){
     }
   );
 
-  btn.textContent="✓ Central conectada";
+  if(btn)btn.textContent="✓ Central conectada";
   (window.APUI?APUI.avisar:alert)("Teste enviado para a Central ADM!");
 }
 
-btn.addEventListener("click",async()=>{
+/* botão flutuante removido: a função fica, só não é ligada se o botão não existir */
+if(btn)btn.addEventListener("click",async()=>{
   btn.disabled=true;
   btn.textContent="Conectando...";
 
@@ -4948,6 +4924,12 @@ body.ap-menu-grade:not(.analista-apk) #app .topin>.nav>button:not(.hidden){overf
 @media (min-width:601px) and (max-width:1024px){body.ap-menu-grade:not(.analista-apk) #app .topin>.nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}}
 @media (min-width:1025px){body.ap-menu-grade:not(.analista-apk) #app .topin>.nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:1100px!important;margin-left:auto!important;margin-right:auto!important}
  body.ap-menu-grade:not(.analista-apk) #app .topin>.nav>button:not(.hidden){height:96px!important;min-height:96px!important}}
+</style>
+<style id="ap-acoes-2-botoes">
+/* Sem a paleta 🎨: "Entrar no Grupo" e "Convidar novo usuário" dividem a linha inteira */
+#apAcoesRapidasV2>#grupoAnalistaPro,#apAcoesRapidasV2>#apInviteLinkArea{flex:1 1 0!important;min-width:0}
+#apAcoesRapidasV2>#grupoAnalistaPro{justify-content:center}
+#apAcoesRapidasV2>#apInviteLinkArea>button{flex:1 1 auto;width:100%}
 </style>
 </body>
 </html>
