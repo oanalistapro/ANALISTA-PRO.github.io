@@ -1953,26 +1953,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 <!-- V12: menu em grade controlado pelo ADM; sem alterações nas funções existentes -->
 <style id="analista-menu-v12-css">
-@media(max-width:850px){
-  body.analista-apk #app .top {position:relative!important;top:auto!important;padding-bottom:0!important;}
-  body.analista-apk #app .topin {display:block!important;padding:22px 12px 14px!important;}
-  body.analista-apk #app .topin>.nav {position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;overflow:visible!important;flex-wrap:unset!important;justify-content:stretch!important;margin-top:22px!important;padding:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
-  body.analista-apk #app .topin>.nav>button:not(.hidden) {position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;height:84px!important;min-height:84px!important;flex:auto!important;white-space:normal!important;overflow:visible!important;text-align:center!important;border:1px solid #304056!important;border-radius:16px!important;padding:10px 5px!important;font-size:12px!important;line-height:1.3!important}
-  body.analista-apk #app .topin>.nav>button:before,body.analista-apk #app .topin>.nav>button:after {position:static!important;transform:none!important;inset:auto!important;}
-  body.analista-apk #app .topin>.nav>button:after {font-size:10px!important;line-height:1.25!important;margin-top:5px!important;}
-  body.analista-apk #app .topin>.nav>button:before {font-size:23px!important;}
-  body.analista-apk #app .topin>.nav>button.hidden {display:none!important;}
-  body.analista-apk #app .wrap {padding-top:18px!important;}
-  body.analista-apk #app[data-menu-align="left"] .topin>.nav {margin-right:auto!important;margin-left:0!important;max-width:500px!important;}
-  body.analista-apk #app[data-menu-align="center"] .topin>.nav {margin-right:auto!important;margin-left:auto!important;max-width:500px!important;}
-  body.analista-apk #app[data-menu-align="right"] .topin>.nav {margin-right:0!important;margin-left:auto!important;max-width:500px!important;}
-  body.analista-apk #app[data-menu-cols="4"] .topin>.nav {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;}
-  body.analista-apk #app[data-menu-cols="4"] .topin>.nav>button:not(.hidden) {font-size:10px!important;height:78px!important;min-height:78px!important;}
+@media all{
+  body.ap-menu-grade #app .top {position:relative!important;top:auto!important;padding-bottom:0!important;}
+  body.ap-menu-grade #app .topin {display:block!important;padding:22px 12px 14px!important;}
+  body.ap-menu-grade #app .topin>.nav {position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;overflow:visible!important;flex-wrap:unset!important;justify-content:stretch!important;margin-top:22px!important;padding:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+  body.ap-menu-grade #app .topin>.nav>button:not(.hidden) {position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;height:84px!important;min-height:84px!important;flex:auto!important;white-space:normal!important;overflow:visible!important;text-align:center!important;border:1px solid #304056!important;border-radius:16px!important;padding:10px 5px!important;font-size:12px!important;line-height:1.3!important}
+  body.ap-menu-grade #app .topin>.nav>button:before,body.ap-menu-grade #app .topin>.nav>button:after {position:static!important;transform:none!important;inset:auto!important;}
+  body.ap-menu-grade #app .topin>.nav>button:after {font-size:10px!important;line-height:1.25!important;margin-top:5px!important;}
+  body.ap-menu-grade #app .topin>.nav>button:before {font-size:23px!important;}
+  body.ap-menu-grade #app .topin>.nav>button.hidden {display:none!important;}
+  body.ap-menu-grade #app .wrap {padding-top:18px!important;}
+  body.ap-menu-grade #app[data-menu-align="left"] .topin>.nav {margin-right:auto!important;margin-left:0!important;max-width:500px!important;}
+  body.ap-menu-grade #app[data-menu-align="center"] .topin>.nav {margin-right:auto!important;margin-left:auto!important;max-width:500px!important;}
+  body.ap-menu-grade #app[data-menu-align="right"] .topin>.nav {margin-right:0!important;margin-left:auto!important;max-width:500px!important;}
+  body.ap-menu-grade #app[data-menu-cols="4"] .topin>.nav {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;}
+  body.ap-menu-grade #app[data-menu-cols="4"] .topin>.nav>button:not(.hidden) {font-size:10px!important;height:78px!important;min-height:78px!important;}
 }
 </style>
 <script>
 (function(){
   'use strict';
+  document.body.classList.add('ap-menu-grade');
   if(/\bwv\b|; wv\)/i.test(navigator.userAgent))document.body.classList.add('analista-apk');
   var ADM_UID='6EZlNQa738hBOrQL3krbLvDxSuK2';
   var configRef=null;
@@ -4220,9 +4221,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </style>
 
 <style id="ap-restauracao-menu-original-v26">
-@media(max-width:850px){
- body.analista-apk #app .topin>.nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
- body.analista-apk #app .topin>.nav>button:not(.hidden){min-width:0!important;width:100%!important}
+@media all{
+ body.ap-menu-grade #app .topin>.nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+ body.ap-menu-grade #app .topin>.nav>button:not(.hidden){min-width:0!important;width:100%!important}
 }
 #ppMvpCards>.apMvpPremium{max-width:320px!important;width:min(100%,320px)!important;margin:12px auto!important;text-align:center!important;border:2px solid #69d7ff!important;border-radius:23px!important;box-shadow:0 0 18px #39baff60!important}
 #ppMvpCards .apMvpPortrait,#ppMvpCards img.apMvpPortrait{width:140px!important;height:140px!important;max-width:140px!important;max-height:140px!important;object-fit:contain!important;margin:10px auto!important;border:2px solid #69d7ff!important;border-radius:16px!important}
@@ -4401,11 +4402,6 @@ getRedirectResult(auth)
  body:not(.analista-apk) #app .top{position:relative!important;top:auto!important;padding-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  body:not(.analista-apk) #app .topin{flex-direction:column;align-items:stretch;padding:14px 12px 6px}
  body:not(.analista-apk) #app .topin>div:first-child{padding-right:70px}
- body:not(.analista-apk) #app .topin>.nav{position:static!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(calc(var(--ap-navbtn) + 2px),1fr));justify-items:center;row-gap:24px;column-gap:4px;padding:10px 4px 26px;overflow:visible;max-height:none;width:100%;margin:12px 0 0}
- body:not(.analista-apk) #app{--ap-navbtn:clamp(46px,calc((100vw - 60px)/6 - 4px),58px)}
- body:not(.analista-apk) #app .topin>.nav>button{width:var(--ap-navbtn);height:var(--ap-navbtn);min-width:0}
- body:not(.analista-apk) #app .topin>.nav>button:after{top:calc(var(--ap-navbtn) + 1px)}
- body:not(.analista-apk) #app .topin>.nav>button.active{transform:none}
 }
 /* Barra de atalhos e aviso ADM alinhados com o conteúdo */
 #apAcoesRapidasV2{max-width:1214px}
@@ -4946,5 +4942,12 @@ document.addEventListener('contextmenu',function(e){if(s&&cardOf(e.target)===s.c
 document.addEventListener('dragstart',function(e){if(s&&s.active)e.preventDefault()});
 })();
 </script>
+<style id="ap-menu-site">
+/* Menu do SITE igual ao do APK: mesmas regras (ap-menu-grade); aqui só as colunas por largura. O APK não é afetado. */
+body.ap-menu-grade:not(.analista-apk) #app .topin>.nav>button:not(.hidden){overflow-wrap:anywhere!important;min-width:0!important}
+@media (min-width:601px) and (max-width:1024px){body.ap-menu-grade:not(.analista-apk) #app .topin>.nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}}
+@media (min-width:1025px){body.ap-menu-grade:not(.analista-apk) #app .topin>.nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:1100px!important;margin-left:auto!important;margin-right:auto!important}
+ body.ap-menu-grade:not(.analista-apk) #app .topin>.nav>button:not(.hidden){height:96px!important;min-height:96px!important}}
+</style>
 </body>
 </html>
