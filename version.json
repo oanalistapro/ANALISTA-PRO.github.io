@@ -1,5 +1,5 @@
 {
-  "version": "11.1.0",
+  "version": "11.2.0",
   "date": "2026-11-30",
-  "notes": "Backup e offline na Config, menu igual ao APK, Painel do jogador, APUI no app, segurança (CSP)."
+  "notes": "Análise em abas (Comparar rodadas, Adversário, Perfil público), Ranking ao vivo, Hall da Fama, Gerar arte, Agenda com check-in."
 }
