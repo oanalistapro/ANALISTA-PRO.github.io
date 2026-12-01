@@ -1,5 +1,5 @@
 {
-  "version": "11.9.5",
-  "date": "2026-11-30",
-  "notes": "App mais leve (menu sem travar no PC e no celular, modo leve automático); check-in: dono e ajudante confirmam, desmarcam ou voltam o time para pendente; código do time salvo no aparelho e link do time que já entra com o código."
+  "version": "12.5.0",
+  "date": "2026-12-01",
+  "notes": "Início M1 (fundo 3D em tempo real, emblema 3D, galeria das áreas); Ponto Corrido com o painel F (galeria Top 5, classificação, MVP, booyahs); X-Treino normal com o painel N2 (galeria Top 6, classificação, MVP); fonte Architects Daughter; app mais leve."
 }
