@@ -1,5 +1,5 @@
 {
-  "version": "12.5.0",
+  "version": "12.6.0",
   "date": "2026-12-01",
-  "notes": "Início M1 (fundo 3D em tempo real, emblema 3D, galeria das áreas); Ponto Corrido com o painel F (galeria Top 5, classificação, MVP, booyahs); X-Treino normal com o painel N2 (galeria Top 6, classificação, MVP); fonte Architects Daughter; app mais leve."
+  "notes": "App mais leve: Sensi Lab em arquivo separado (sensi.html), foto reduzida sozinha antes de entrar (não trava), celular fraco entra no modo leve sozinho; X-Treino com Top 12."
 }
