@@ -1,5 +1,5 @@
 {
-  "version": "12.7.0",
+  "version": "12.9.2",
   "date": "2026-12-02",
-  "notes": "Abertura rápida (5,8 s → 1,2 s na volta), Privacidade e dados (baixar dados, cópias automáticas de 7 dias, excluir conta), selo Patrocinado, política LGPD atualizada, App Check pronto para ligar, imagens lazy."
+  "notes": "Slots: 12 slots, escolher ou sortear, publicar e arte com o time e o slot. Corrige o toque nos times confirmados da página do check-in (12.9.1)."
 }
