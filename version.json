@@ -1,5 +1,5 @@
 {
-  "version": "12.10.0",
-  "date": "2026-12-06",
-  "notes": "Visual novo: fundos suaves, brilho no MVP, Top 1 e números, barra lateral curva no PC, deslizar para confirmar exclusões e publicar slots, busca Ctrl+K por Times, Jogadores, Telas e Ações."
+  "version": "12.11.1",
+  "date": "2026-12-07",
+  "notes": "Segurança: sem UID do ADM no código, App Check liga antes do Firestore. Vários check-ins por modalidade (Diário, Intensivo, Dia + Temporada, Liga), página do time nova e tabela pública mais limpa."
 }
