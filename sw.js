@@ -4,11 +4,11 @@
    - version.json: NUNCA vai para o cache (é ele que avisa a atualização).
    - Firestore/Auth: não passam por aqui (o próprio Firebase guarda os dados offline).
    - Scripts e fontes de CDN com versão fixa: cache primeiro. */
-const CACHE = 'ap-app-v1';
+const CACHE = 'ap-app-v2';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './imagens-app/mascote-carregamento.webp', './imagens-app/mascote-carregamento-500.webp', './icon-192.png'])).catch(() => {}));
 });
 
 self.addEventListener('activate', e => {
