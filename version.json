@@ -1,5 +1,1 @@
-{
-  "version": "12.11.1",
-  "date": "2026-12-07",
-  "notes": "Segurança: sem UID do ADM no código, App Check liga antes do Firestore. Vários check-ins por modalidade (Diário, Intensivo, Dia + Temporada, Liga), página do time nova e tabela pública mais limpa."
-}
+{"version":"12.12.0","date":"2026-12-07","notes":"MVP do Dia e da Temporada voltaram, premiação animada, coroas Top 3, carregamento com mascote e botões padronizados."}
