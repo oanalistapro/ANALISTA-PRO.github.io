@@ -1,35 +1,39 @@
-# Gradle files
-.gradle/
-build/
-.kotlin/
-
-# Local configuration file (sdk path, etc)
-local.properties
-
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
-*.apk
-output-metadata.json
-
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
-
-# Keystore files
+# ANALISTA PRO — o que NUNCA vai para o GitHub
+# Chaves e senhas (perdeu = não atualiza o APK; vazou = qualquer um assina)
 *.jks
 *.keystore
-
-# Google Services (e.g. APIs or Firebase)
+*.p12
+*.pem
+keystore.properties
+*.base64
+# Segredos e configs locais
+.env
+.env.*
+*.secret
+service-account*.json
+*-firebase-adminsdk-*.json
 google-services.json
-
-# Android Profiling
-*.hprof
+GoogleService-Info.plist
+.claude/settings.local.json
+# Build do Android e do APK
+androidapk/
+android/app/build/
+*.apk
+*.aab
+*.idx
+dist/
+# Pastas de trabalho deste PC
+backups/
+entrega-*/
+node_modules/
+testes/__pycache__/
+**/__pycache__/
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
