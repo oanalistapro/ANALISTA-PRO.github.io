@@ -282,7 +282,7 @@ try{if(firebase.appCheck)firebase.appCheck().activate(new firebase.appCheck.ReCa
 window.apEhAdm=function(u){try{u=u||firebase.auth().currentUser}catch(e){u=null}return !!(u&&window.__apAdmUid&&u.uid===window.__apAdmUid)};
 /* Bloco 1 — modo offline do Firestore (tem que vir antes de qualquer uso do Firestore) */
 window.__apOffline={persist:'iniciando'};try{firebase.firestore().enablePersistence({synchronizeTabs:true}).then(function(){window.__apOffline.persist='ativa'}).catch(function(e){window.__apOffline.persist=(e&&e.code)||'indisponível'})}catch(e){window.__apOffline.persist='indisponível'}</script><script>
-const APP_VERSION='12.15.0',APP_UPDATE_URL='./version.json' ;const KEY='analistaFF_pro_v1',SESSION='analistaFF_pro_session';let signup=false,current=null,isAdmin=false,rankMode='all';
+const APP_VERSION='12.18.0',APP_UPDATE_URL='./version.json' ;const KEY='analistaFF_pro_v1',SESSION='analistaFF_pro_session';let signup=false,current=null,isAdmin=false,rankMode='all';
 
 // Atualização central: a instalação antiga consulta o servidor e pode atualizar sem novo ZIP.
 let __remoteVersion=null;
@@ -7453,7 +7453,102 @@ vigia();
 window.APXCheckin15={relatorio:abrir,fmtZap:fmtZap,_dados:dados,_txtLista:txtLista};
 })();
 </script>
-<script id="ap-sensi-lazy">(function(){var f=document.getElementById('sensiLabFrame'),p=document.getElementById('sensi-lab');if(!f||!p)return;function liga(){if(f.dataset.src&&p.classList.contains('active')){f.src=f.dataset.src;f.removeAttribute('data-src')}}new MutationObserver(liga).observe(p,{attributes:true,attributeFilter:['class']});liga()})();</script><script id="ap-nav-limpo">(function(){var re=/^[\s\u00a0]*(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})[\uFE0F\u200D\p{Extended_Pictographic}]*\s*/u;
+<style id="ap-xlive-css">.aplv{max-width:720px;margin:12px auto 16px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}#aplv .aplv-bt{min-height:52px!important;height:auto!important;background:linear-gradient(90deg,#ff3b5c,#ff7a45)!important;color:#fff!important;border:0!important;border-radius:13px!important}#aplv .aplv-c button{min-height:46px!important}.aplv-bt{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border:0;border-radius:13px;cursor:pointer;background:linear-gradient(90deg,#ff3b5c,#ff7a45);color:#fff;font:800 16px Inter,system-ui,sans-serif;box-shadow:0 6px 22px rgba(255,59,92,.35);box-sizing:border-box}.aplv-bt:focus-visible,.aplv-c button:focus-visible{outline:3px solid #18c8ff;outline-offset:2px}.aplv-bt small{font-weight:600;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}.aplv-dot{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:aplvPisca 1.2s ease-in-out infinite}@keyframes aplvPisca{50%{opacity:.25}}.aplv-p{position:relative;border-radius:13px;overflow:hidden;background:#000;border:1px solid #18c8ff55}.aplv-p video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}.aplv-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#d7e9f7;font:700 15px Inter,system-ui,sans-serif;background:rgba(2,11,22,.72)}.aplv-msg[hidden]{display:none}.aplv-tag{position:absolute;left:8px;top:8px;display:flex;gap:8px;align-items:center;font:800 12px Inter,system-ui,sans-serif}.aplv-tag b{background:#ff3b5c;color:#fff;padding:4px 8px;border-radius:8px}.aplv-tag span{background:rgba(2,11,22,.75);color:#fff;padding:4px 8px;border-radius:8px}.aplv-c{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.aplv-c button{min-height:46px;padding:0 14px;border-radius:10px;border:1px solid #18c8ff66;background:#071a2c;color:#e8f6ff;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.aplv-c button.on{background:#18c8ff;color:#021018;border-color:#18c8ff}.aplv-c .aplv-x{margin-left:auto}.aplv-org{max-width:720px;margin:0 auto 14px;padding:12px;border:1px solid #18c8ff44;border-radius:13px;background:#071a2c;color:#d7e9f7;font:600 14px Inter,system-ui,sans-serif;box-sizing:border-box}.aplv-org b{color:#fff}.aplv-org p{margin:6px 0}.aplv-org .aplv-ob{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.aplv-org button{min-height:46px;padding:0 14px;border-radius:10px;border:1px solid #18c8ff66;background:#020b16;color:#e8f6ff;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.aplv-org button.aplv-adm{background:linear-gradient(90deg,#ff3b5c,#ff7a45);border:0;color:#fff}.aplv-org button:focus-visible{outline:3px solid #18c8ff;outline-offset:2px}.aplv-f{display:grid;gap:8px;margin-top:8px}.aplv-f label{display:grid;gap:4px;font-size:13px}.aplv-f input{min-height:46px;border-radius:10px;border:1px solid #18c8ff55;background:#020b16;color:#fff;padding:0 12px;font:600 15px Inter,system-ui,sans-serif;box-sizing:border-box;width:100%}.aplv-f .aplv-ck{display:flex;gap:8px;align-items:flex-start}.aplv-f .aplv-ck input{min-height:22px;width:22px;flex:none}.aplv-reg{max-height:180px;overflow:auto;padding:8px 10px;border-radius:10px;background:#020b16;font-size:12.5px;line-height:1.45}@media (prefers-reduced-motion:reduce){.aplv-dot{animation:none}}</style>
+<script id="ap-xlive-js">
+/* v12.18.0 — ANALISTA PRO Live (lado de quem assiste). Lê só lives/{dono} (status público). O player (WebRTC P2P) é carregado só no toque. */
+(function(){'use strict';
+(function(){var s=document.getElementById('ap-xlive-css');if(s&&s.parentNode!==document.head)document.head.appendChild(s)})();
+var dono='',estado=null,des=null,player=null,box=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uidDe(v){v=String(v||'');var m=/^pc-([A-Za-z0-9]{10,64})(?:__|$)/.exec(v);return m?m[1]:''}
+function alvo(){var q=new URLSearchParams(location.search);
+ if(q.get('camp'))return{uid:uidDe(q.get('camp')),onde:document.querySelector('.ppWrap')};
+ if(q.get('checkin'))return{uid:uidDe(q.get('checkin')),onde:document.querySelector('#apx-pubroot')};
+ var pc=document.getElementById('apPcRoot');if(pc&&pc.getClientRects().length){var u=null;try{u=firebase.auth().currentUser}catch(e){}if(u&&!u.isAnonymous)return{uid:u.uid,onde:pc}}
+ return{uid:'',onde:null}}
+function ouvir(uid){if(uid===dono)return;if(des){try{des()}catch(e){}des=null}dono=uid;estado=null;desenha();if(!uid)return;
+ try{des=firebase.firestore().collection('lives').doc(uid).onSnapshot(function(d){estado=d.exists?d.data():null;desenha()},function(){estado=null;desenha()})}catch(e){}}
+function aoVivo(){return!!(estado&&estado.status==='live')}
+function desenha(){var a=alvo();if(a.uid!==dono){ouvir(a.uid);return}
+ if(!aoVivo()){if(player){player.fim('A transmissão terminou.')}else if(box){box.remove();box=null}return}
+ if(!a.onde)return;
+ if(!box||!box.isConnected){box=document.createElement('section');box.className='aplv';box.id='aplv';box.setAttribute('aria-label','Transmissão ao vivo')}
+ var pai=a.onde.id==='apPcRoot'?a.onde:a.onde.parentNode,ref=a.onde.id==='apPcRoot'?a.onde.firstChild:a.onde;/* fica ANTES da área da tabela (que o app redesenha), nunca dentro dela */
+ if(pai&&(box.parentNode!==pai||box.nextSibling!==ref)&&ref!==box)pai.insertBefore(box,ref)
+ if(player)return;var tt=String(estado.titulo||'');if(box.firstChild&&box.dataset.t===tt)return;box.dataset.t=tt;
+ box.innerHTML='<button type="button" class="aplv-bt"><span class="aplv-dot" aria-hidden="true"></span>🔴 Assistir ao vivo<small>'+esc(estado.titulo||'')+'</small></button>';
+ box.firstChild.onclick=abrir}
+function abrir(){if(player||!dono)return;var b=box.firstChild;b.disabled=true;b.lastChild.textContent='Carregando…';
+ import(new URL('live-player.js?v=12.18.0',location.href).href).then(function(m){
+  player=m.abrir(box,{dono:dono,titulo:(estado&&estado.titulo)||'',fechar:function(){player=null;desenha()}})
+ }).catch(function(){b.disabled=false;b.lastChild.textContent='Não carregou. Toque de novo.'})}
+var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;desenha()},300)}).observe(document.documentElement,{childList:true,subtree:true});
+(function liga(n){try{if(window.firebase&&firebase.apps&&firebase.apps.length){firebase.auth().onAuthStateChanged(function(){desenha()});desenha();return}}catch(e){}if((n||0)<80)setTimeout(function(){liga((n||0)+1)},250)})();
+window.APLive={_estado:function(){return{dono:dono,estado:estado,aberto:!!player}}};
+})();
+</script>
+<script id="ap-xlive-org">
+/* v12.17.0 — organizador: pedir permissão para transmitir, ver status/uso; super admin: botão do painel "🔴 Lives — Admin".
+   v12.18.0: sem Worker. Status vem de liveTransmissores/{uid}; super admin = quem as regras deixam listar liveTransmissores
+   (nenhum uid/lista de ADM no app). Nada em localStorage. */
+(function(){'use strict';
+var REGRAS=['Só transmitir partidas de Free Fire do seu próprio campeonato/X-Treino cadastrado no app.',
+ 'Proibido: conteúdo adulto, violência real, ódio, ofensas, golpe, divulgação de hack ou venda de contas, dados pessoais de qualquer pessoa (telefone, endereço, documentos) e conteúdo que não seja o jogo.',
+ 'Anti-telar: transmita com o jogo em modo espectador COM ATRASO do próprio Free Fire. Nunca use a live para passar posição durante a partida.',
+ 'Quebrou regra → suspensão; reincidência → banimento. Toda ação fica registrada.'];
+var uidAt='',me=null,sol=null,box=null,carregando=false,desS=null,desT=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function usuario(){try{var u=firebase.auth().currentUser;return u&&!u.isAnonymous?u:null}catch(e){return null}}
+function ajudante(){try{var k=window.__APXCK;return !!(k&&k.souDono&&!k.souDono())}catch(e){return false}}  /* no painel de outro organizador (modo ajudante): nada de live */
+function carrega(u){if(carregando)return;carregando=true;uidAt=u.uid;me=null;sol=null;var fs=firebase.firestore();
+ if(desS){try{desS()}catch(e){}desS=null}if(desT){try{desT()}catch(e){}desT=null}
+ try{desS=fs.collection('liveSolicitacoes').doc(u.uid).onSnapshot(function(d){sol=d.exists?d.data():null;desenha()},function(){})}catch(e){}
+ var admin=false;fs.collection('liveTransmissores').limit(1).get().then(function(){admin=true}).catch(function(){}).then(function(){
+  desT=fs.collection('liveTransmissores').doc(u.uid).onSnapshot(function(d){var t=d.exists?d.data():null;
+   me={admin:admin,status:t?t.status:'sem',motivo:t&&t.motivo||''};carregando=false;desenha()},function(){me={admin:admin,status:'sem'};carregando=false;desenha()})})}
+function texto(){
+ if(!me)return'<p>Carregando a transmissão ao vivo…</p>';
+  var adm=me.admin?'<button type="button" class="aplv-adm" data-a="adm">🔴 Lives — Admin</button>':'';
+ if(me.admin)return'<p><b>🔴 ANALISTA PRO Live</b> — você é o super admin.</p><div class="aplv-ob">'+adm+'</div>';
+ if(me.status==='aprovado')return'<p><b>🔴 Live liberada.</b> Transmita pelo PC em <a href="transmitir.html" style="color:#18c8ff">transmitir.html</a> ou pelo app “ANALISTA PRO Live” no celular.</p>';
+ if(me.status==='suspenso')return'<p><b>⛔ Sua live está suspensa.</b> '+esc(me.motivo)+'</p>';
+ if(me.status==='banido')return'<p><b>⛔ Sua conta não pode mais transmitir.</b> '+esc(me.motivo)+'</p>';
+ if(sol&&sol.status==='pendente')return'<p><b>⏳ Pedido de live enviado.</b> Aguarde a análise do ANALISTA PRO.</p>';
+ var pode=true,aviso='';
+ if(sol&&sol.status==='recusado'){var em=sol.recusadoEm&&sol.recusadoEm.toMillis?sol.recusadoEm.toMillis():0,lib=em+7*864e5;
+  aviso='<p><b>Pedido recusado.</b> '+esc(sol.motivo||'')+'</p>';if(Date.now()<lib){pode=false;aviso+='<p>Você pode pedir de novo a partir de '+new Date(lib).toLocaleDateString('pt-BR')+'.</p>'}}
+ return aviso+'<p><b>🔴 Transmitir ao vivo</b> — mostre o seu X-Treino dentro do app.</p>'+(pode?'<div class="aplv-ob"><button type="button" data-a="pedir">Pedir permissão para transmitir</button></div>':'')}
+function form(){return'<form class="aplv-f" novalidate><b>Pedir permissão para transmitir</b>'+
+ '<label>Nome do organizador<input name="nome" maxlength="60" required autocomplete="off"></label>'+
+ '<label>Nome do campeonato / X-Treino<input name="campeonato" maxlength="80" required autocomplete="off"></label>'+
+ '<label>Lives por mês<input name="frequencia" type="number" inputmode="numeric" min="1" max="60" required></label>'+
+ '<label>Média de espectadores<input name="mediaEspectadores" type="number" inputmode="numeric" min="1" max="1000" required></label>'+
+ '<div class="aplv-reg" tabindex="0" aria-label="Regras de uso"><b>Regras de uso</b><ol>'+REGRAS.map(function(r){return'<li>'+esc(r)+'</li>'}).join('')+'</ol></div>'+
+ '<label class="aplv-ck"><input type="checkbox" name="aceite" required><span>Li e aceito as regras de uso (a data e a hora ficam registradas).</span></label>'+
+ '<p class="aplv-err" role="alert" style="color:#ff8a9c;margin:0"></p><div class="aplv-ob"><button type="submit" class="aplv-adm">Enviar pedido</button><button type="button" data-a="cancela">Cancelar</button></div></form>'}
+function enviar(f){var e=f.querySelector('.aplv-err'),v=function(n){return f.elements[n].value.trim()},fr=parseInt(v('frequencia'),10),me2=parseInt(v('mediaEspectadores'),10);
+ if(v('nome').length<2||v('campeonato').length<2)return e.textContent='Preencha o nome e o campeonato.';
+ if(!(fr>=1&&fr<=60)||!(me2>=1&&me2<=1000))return e.textContent='Confira lives por mês (1 a 60) e média de espectadores (1 a 1000).';
+ if(!f.elements.aceite.checked)return e.textContent='Para pedir, aceite as regras de uso.';
+ var u=usuario(),ts=firebase.firestore.FieldValue.serverTimestamp();f.querySelector('[type=submit]').disabled=true;
+ firebase.firestore().collection('liveSolicitacoes').doc(u.uid).set({nome:v('nome'),campeonato:v('campeonato'),frequencia:fr,mediaEspectadores:me2,aceiteRegras:true,aceiteEm:ts,criadoEm:ts,status:'pendente'})
+  .then(function(){box.dataset.f='';desenha()}).catch(function(){e.textContent='Não foi possível enviar agora.';f.querySelector('[type=submit]').disabled=false})}
+function desenha(){var pc=document.getElementById('apPcRoot'),u=usuario();
+ if(!pc||!pc.getClientRects().length||!u||ajudante()){if(box&&box.isConnected)box.remove();return}
+ if(u.uid!==uidAt)carrega(u);
+ if(!box){box=document.createElement('section');box.className='aplv-org';box.id='aplvOrg';box.setAttribute('aria-label','Transmissão ao vivo');
+  box.addEventListener('click',function(ev){var a=ev.target.closest('[data-a]');if(!a)return;var k=a.getAttribute('data-a');
+   if(k==='pedir'){box.dataset.f='1';desenha();var i=box.querySelector('input');if(i)i.focus()}
+   else if(k==='cancela'){box.dataset.f='';desenha()}
+   else if(k==='adm'){import(new URL('live-admin.js?v=12.18.0',location.href).href).then(function(m){m.abrir({db:firebase.firestore(),FV:firebase.firestore.FieldValue,uid:usuario().uid})}).catch(function(){alert('Não carregou o painel. Tente de novo.')})}});
+  box.addEventListener('submit',function(ev){ev.preventDefault();enviar(ev.target)})}
+ var h=box.dataset.f?form():texto();if(box.dataset.h!==h||!box.isConnected){if(!(box.dataset.f&&box.querySelector('form'))){box.innerHTML=h}box.dataset.h=h}
+ var lv=document.getElementById('aplv'),ref=lv&&lv.parentNode===pc?lv.nextSibling:pc.firstChild;
+ if(box.parentNode!==pc){pc.insertBefore(box,ref)}}
+var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;desenha()},400)}).observe(document.documentElement,{childList:true,subtree:true});
+(function liga(n){try{if(window.firebase&&firebase.apps&&firebase.apps.length){firebase.auth().onAuthStateChanged(function(){uidAt='';desenha()});return}}catch(e){}if((n||0)<80)setTimeout(function(){liga((n||0)+1)},250)})();
+})();
+</script><script id="ap-sensi-lazy">(function(){var f=document.getElementById('sensiLabFrame'),p=document.getElementById('sensi-lab');if(!f||!p)return;function liga(){if(f.dataset.src&&p.classList.contains('active')){f.src=f.dataset.src;f.removeAttribute('data-src')}}new MutationObserver(liga).observe(p,{attributes:true,attributeFilter:['class']});liga()})();</script><script id="ap-nav-limpo">(function(){var re=/^[\s\u00a0]*(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})[\uFE0F\u200D\p{Extended_Pictographic}]*\s*/u;
 function limpa(){document.querySelectorAll('#app .nav button').forEach(function(b){for(var n=b.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim()){var t=n.textContent.replace(re,'');if(t&&t!==n.textContent)n.textContent=t;break}}var fx={pontoCorridoNav:'Pontos',apCloudNav:'Nuvem',protegerContaNav:'Proteger'}[b.id];if(fx&&b.dataset.short)b.dataset.short=fx;var s=b.dataset.short;if(s){var s2=s.replace(re,'');if(s2&&s2!==s)b.dataset.short=s2}})}
 limpa();addEventListener('load',function(){limpa();setTimeout(limpa,1500)});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#app .nav [data-page]');if(!b)return;setTimeout(function(){var p=document.querySelector('.page.active');if(!p||!p.offsetParent)return;var r=p.getBoundingClientRect();if(r.top<innerHeight*0.4)return;var hd=0,t=document.querySelector('#app .top');if(t&&/sticky|fixed/.test(getComputedStyle(t).position)&&t.offsetHeight<innerHeight*0.3)hd=t.offsetHeight;scrollTo({top:Math.max(0,scrollY+r.top-hd-8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},90)},true)})();</script></body>
