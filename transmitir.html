@@ -44,8 +44,8 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top
     <label>Campeonato / X-Treino<select id="camp"></select></label>
     <label>Título da live<input id="titulo" maxlength="80" placeholder="X-Treino ao vivo" autocomplete="off"></label>
     <div style="margin-top:10px;font-weight:700;font-size:14px">Qualidade</div>
-    <div class="ops" role="group" aria-label="Qualidade máxima"><button type="button" data-q="2160p60" aria-pressed="false">4K (testa a internet)</button><button type="button" data-q="1080p60" class="on" aria-pressed="true">1080p60</button><button type="button" data-q="720p60" aria-pressed="false">720p60</button><button type="button" data-q="480p30" aria-pressed="false">480p (economia)</button></div>
-    <p>A qualidade se ajusta sozinha à sua internet e ao número de pessoas. <b>120 fps</b> liga sozinho quando a tela, o PC e a internet aguentam.</p>
+    <div class="ops" role="group" aria-label="Qualidade máxima"><button type="button" data-q="2160p60" aria-pressed="false">⚡ NITRO (máximo automático)</button><button type="button" data-q="1080p60" class="on" aria-pressed="true">1080p60</button><button type="button" data-q="720p60" aria-pressed="false">720p60</button><button type="button" data-q="480p30" aria-pressed="false">480p (economia)</button></div>
+    <p>⚡ NITRO tenta a maior qualidade disponível: 4K quando a captura e o upload suportam; caso contrário, reduz automaticamente para 1080p120, 1080p60 ou a melhor faixa estável. <b>120 fps</b> só ativa quando tela, captura, PC e internet suportam.</p>
     <p>Na janela do navegador, marque <b>"Compartilhar áudio"</b> para enviar o som (Chrome/Edge no Windows). Sem isso, vai só a imagem.</p>
     <button id="bt" type="button">🔴 TRANSMITIR</button>
     <div class="num"><div><b id="nEsp">0</b><span>espectadores<br>(máx. <span id="nMax">—</span>)</span></div><div><b id="nUp">—</b><span>upload usado</span></div><div><b id="nTempo">00:00:00</b><span>no ar</span></div></div>
@@ -58,7 +58,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
 <script>
 /* Configuração pública do Firebase (a mesma do index.html; não é segredo). */
-firebase.initializeApp({apiKey:"COLE_AQUI_A_APIKEY",authDomain:"analista-ff.firebaseapp.com",projectId:"analista-ff",storageBucket:"analista-ff.firebasestorage.app",messagingSenderId:"1057472479988",appId:"1:1057472479988:web:39a86ce56880d3641554a1"});
+firebase.initializeApp({apiKey:"AIzaSyAoHlh4ZyyCwZXCz2yzYYjblnqzjR_YCPI",authDomain:"analista-ff.firebaseapp.com",projectId:"analista-ff",storageBucket:"analista-ff.firebasestorage.app",messagingSenderId:"1057472479988",appId:"1:1057472479988:web:39a86ce56880d3641554a1"});
 </script>
 <script type="module">
 /* v12.18.0 — Transmissor P2P pelo PC. Mesma sinalização do APK: liveSinal/{meuUid}/espectadores/{id}.
@@ -167,7 +167,7 @@ async function comeca() {
   try {
     upMbps = await medeUpload(u.uid); limite = calcLimite();
     const cel = navigator.connection && navigator.connection.type === 'cellular' ? ' Use Wi-Fi para mais espectadores.' : '';
-    aviso(`Upload medido: ${upMbps.toFixed(1)} Mbps → até ${limite} espectador(es) em ${qual}.${cel} Escolha a tela ou a janela do emulador…`);
+    aviso(`Perfil ${qual === '2160p60' ? 'NITRO' : qual}: upload ${upMbps.toFixed(1)} Mbps → até ${limite} espectador(es). A qualidade será ajustada automaticamente. ${cel} Escolha a tela ou a janela do emulador…`);
     if (qual === '2160p60' && upMbps * 750 < NIV['2160p60'].kbps) { aviso('Sua internet não aguenta 4K nem para 1 pessoa — usando 1080p60.'); qual = '1080p60'; }
     [telaHz, h264] = await Promise.all([medeTelaHz(), temH264()]);
     const [w, h] = qual === '2160p60' ? [3840, 2160] : NIV[qual].h >= 1080 ? [1920, 1080] : NIV[qual].h >= 720 ? [1280, 720] : [854, 480];
