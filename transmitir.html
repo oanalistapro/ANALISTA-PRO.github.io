@@ -61,7 +61,7 @@ firebase.initializeApp({apiKey:"COLE_AQUI_A_APIKEY",authDomain:"analista-ff.fire
 <script type="module">
 /* v12.18.0 — Transmissor P2P pelo PC. Mesma sinalização do APK: liveSinal/{meuUid}/espectadores/{id}.
    Para cada espectador novo: 1 RTCPeerConnection, oferta (com candidatos, só STUN) → resposta. Sem servidor de vídeo. */
-import { ICE, esperaIce } from './live-player.js?v=12.18.1';
+import { ICE, esperaIce } from './live-player.js?v=12.18.2';
 const $ = (id) => document.getElementById(id), auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
 const KBPS = { '720p': 1500, '480p': 800 }, MAX_MS = 4 * 3600e3, AVISO_MS = MAX_MS - 15 * 60e3, PARADO_MS = 120e3;
 let qual = '720p', fluxo = null, peers = new Map(), desCol = null, desTr = null, desLive = null, limite = 1, upMbps = 0, inicio = 0,
