@@ -282,7 +282,7 @@ try{if(firebase.appCheck)firebase.appCheck().activate(new firebase.appCheck.ReCa
 window.apEhAdm=function(u){try{u=u||firebase.auth().currentUser}catch(e){u=null}return !!(u&&window.__apAdmUid&&u.uid===window.__apAdmUid)};
 /* Bloco 1 — modo offline do Firestore (tem que vir antes de qualquer uso do Firestore) */
 window.__apOffline={persist:'iniciando'};try{firebase.firestore().enablePersistence({synchronizeTabs:true}).then(function(){window.__apOffline.persist='ativa'}).catch(function(e){window.__apOffline.persist=(e&&e.code)||'indisponível'})}catch(e){window.__apOffline.persist='indisponível'}</script><script>
-const APP_VERSION='12.18.1',APP_UPDATE_URL='./version.json' ;const KEY='analistaFF_pro_v1',SESSION='analistaFF_pro_session';let signup=false,current=null,isAdmin=false,rankMode='all';
+const APP_VERSION='12.18.2',APP_UPDATE_URL='./version.json' ;const KEY='analistaFF_pro_v1',SESSION='analistaFF_pro_session';let signup=false,current=null,isAdmin=false,rankMode='all';
 
 // Atualização central: a instalação antiga consulta o servidor e pode atualizar sem novo ZIP.
 let __remoteVersion=null;
@@ -7479,7 +7479,7 @@ function desenha(){var a=alvo();if(a.uid!==dono){ouvir(a.uid);return}
  box.innerHTML='<button type="button" class="aplv-bt"><span class="aplv-dot" aria-hidden="true"></span>🔴 Assistir ao vivo<small>'+esc(estado.titulo||'')+'</small></button>';
  box.firstChild.onclick=abrir}
 function abrir(){if(player||!dono)return;var b=box.firstChild;b.disabled=true;b.lastChild.textContent='Carregando…';
- import(new URL('live-player.js?v=12.18.1',location.href).href).then(function(m){
+ import(new URL('live-player.js?v=12.18.2',location.href).href).then(function(m){
   player=m.abrir(box,{dono:dono,titulo:(estado&&estado.titulo)||'',fechar:function(){player=null;desenha()}})
  }).catch(function(){b.disabled=false;b.lastChild.textContent='Não carregou. Toque de novo.'})}
 var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;desenha()},300)}).observe(document.documentElement,{childList:true,subtree:true});
