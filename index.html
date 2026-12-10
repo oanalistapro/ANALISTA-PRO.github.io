@@ -2526,17 +2526,22 @@ paint();
 document.getElementById('ppShareButton').onclick=async()=>{const url=location.href;if(location.protocol==='file:'){(window.APUI?APUI.avisar:alert)('Esta é uma demonstração local. Publique no GitHub Pages para compartilhar um link público.');return}if(navigator.share){try{await navigator.share({title:document.title,url});return}catch(ex){if(ex.name==='AbortError')return}}try{await navigator.clipboard.writeText(url);(window.APUI?APUI.avisar:alert)('Link copiado!')}catch(ex){prompt('Copie o link:',url)}};
 }
 async function openPublicChampionship(){
-const code=new URLSearchParams(location.search).get('camp');if(!code)return;
-const CK='ap_pub_cache_v1_'+code;
+const rawCode=new URLSearchParams(location.search).get('camp');if(!rawCode)return;
+const shortCode=/^[a-z2-9]{8}$/.test(rawCode);
+const longMatch=/^(pc-[A-Za-z0-9_-]{4,128})(?:__([A-Za-z0-9_-]{1,40}))?$/.exec(rawCode);
+if(!shortCode&&!longMatch){document.body.innerHTML='<main style="padding:35px;background:#081524;color:#fff;min-height:100vh;font:16px system-ui"><h2>Link inválido</h2><p>Confira o endereço da tabela pública.</p></main>';return}
+const code=longMatch?longMatch[1]:rawCode;
+const forcedMode=longMatch?(longMatch[2]||''):'';
+const CK='ap_pub_cache_v2_'+rawCode;
 const fmt=t=>{try{return new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
-const view=pub=>{const chosen=document.getElementById('ppModePicker')?.value||'normal';const key=pub.publicModes?.[chosen]?chosen:'normal';const sel=pub.publicModes?.[key];return sel?{...pub,...sel,publicModes:pub.publicModes,customModes:pub.customModes,__displayMode:key}:pub};
+const view=pub=>{const chosen=forcedMode||(document.getElementById('ppModePicker')?.value||'normal');const key=pub.publicModes?.[chosen]?chosen:'normal';const sel=pub.publicModes?.[key];return sel?{...pub,...sel,publicModes:pub.publicModes,customModes:pub.customModes,__displayMode:key}:pub};
 const badge=(txt,kind)=>{let b=document.getElementById('apPubSync');if(!b){b=document.createElement('div');b.id='apPubSync';b.setAttribute('role','status');document.body.append(b)}b.textContent=txt;b.className=kind||'';clearTimeout(b.__t);if(kind==='ok')b.__t=setTimeout(()=>b.remove(),2600)};
 const css=document.createElement('style');css.textContent='#apPubSync{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483600;max-width:calc(100vw - 24px);padding:9px 14px;border-radius:999px;font:700 12px system-ui;color:#e8f6ff;background:#0c2236ee;border:1px solid #2f8fc8;box-shadow:0 6px 20px #0008;text-align:center}#apPubSync.warn{border-color:#e0a83a;color:#ffe2a6}#apPubSync.ok{border-color:#3ddc97;color:#c9ffe6}#apPubLoading{min-height:100vh;display:grid;place-items:center;background:#060d17;color:#cfe8ff;font:600 15px system-ui}#apPubLoading i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:3px solid #1d4a6b;border-top-color:#45d1ff;animation:apPubSpin .8s linear infinite}@keyframes apPubSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#apPubLoading i{animation:none}}';
 const keepState=()=>{const g=id=>document.getElementById(id);return {season:g('ppTabSeason')?.classList.contains('ppPeriodActive'),ps:g('ppPeriodSeason')?.value,pd:g('ppPeriodDay')?.value,sd:g('ppSeasonDay')?.value,pl:g('ppPodiumLimit')?.value,y:scrollY}};
 const restore=k=>{if(!k)return;const g=id=>document.getElementById(id);const set=(id,v)=>{const el=g(id);if(el&&v!=null&&[...el.options].some(o=>o.value===v)){el.value=v;el.dispatchEvent(new Event('change'))}};
 if(k.season)g('ppTabSeason')?.click();set('ppPeriodSeason',k.ps);set('ppPeriodDay',k.pd);set('ppSeasonDay',k.sd);set('ppPodiumLimit',k.pl);requestAnimationFrame(()=>scrollTo(0,k.y))};
 let lastJson='',shown=false,savedAt=0;
-const paint=pub=>{const k=shown?keepState():null;window.__apPcPublicSource=pub;renderPublicPremium(view(pub));document.head.append(css);shown=true;restore(k)};
+const paint=pub=>{const k=shown?keepState():null;window.__apPcPublicSource=pub;renderPublicPremium(view(pub));document.head.append(css);shown=true;if(forcedMode){const picker=document.getElementById('ppModePicker');if(picker&&[...picker.options].some(o=>o.value===forcedMode))picker.value=forcedMode}restore(k)};
 try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.data&&c.data.published===true){lastJson=JSON.stringify(c.data);savedAt=c.savedAt||0;paint(c.data);badge('Atualizando… exibindo a versão salva em '+fmt(savedAt))}}catch(e){}
 if(!shown){document.body.innerHTML='<main id="apPubLoading" class="apx-load-wrap">'+(window.APXLoader?APXLoader.html('Carregando tabela…'):'<div><i></i>Carregando tabela…</div>')+'</main>';document.head.append(css)}
 const fail=msg=>{if(!shown)addEventListener('online',()=>location.reload(),{once:true});if(shown){badge('Sem conexão: exibindo a versão salva em '+fmt(savedAt)+'.','warn')}else{document.body.innerHTML='<main style="padding:35px;background:#081524;color:#fff;min-height:100vh;font:16px system-ui"><h2>Campeonato indisponível</h2><p>'+String(msg).replace(/[<>]/g,'')+'</p><button type="button" onclick="location.reload()" style="padding:12px 18px;border-radius:12px;border:0;background:#45d1ff;color:#04121c;font-weight:800">Tentar novamente</button></main>'}};
@@ -2544,13 +2549,15 @@ let retries=0;while(!db()&&retries++<40)await new Promise(r=>setTimeout(r,250));
 if(!db())return fail('Firebase indisponível. Verifique a conexão.');
 if(!navigator.onLine&&shown)badge('Sem conexão: exibindo a versão salva em '+fmt(savedAt)+'.','warn');
 let first=true;
-db().collection(/^pc-/.test(code)?'publicChampionships':'campPub').doc(code).onSnapshot(s=>{
+db().collection(shortCode?'campPub':'publicChampionships').doc(code).onSnapshot(s=>{
+// O primeiro snapshot pode vir do cache local. Não apague a tabela/cache antes de confirmar no servidor.
+if((!s.exists||s.data().published!==true)&&s.metadata&&s.metadata.fromCache){if(!shown)badge('Verificando publicação no servidor…');return}
 if(!s.exists||s.data().published!==true){try{localStorage.removeItem(CK)}catch(e){}document.getElementById('apPubSync')?.remove();document.body.innerHTML='<main style="padding:35px;background:#081524;color:#fff;min-height:100vh;font:16px system-ui"><h2>Campeonato indisponível</h2><p>Campeonato não encontrado ou não publicado.</p></main>';shown=false;lastJson='';return}
 const fresh=s.data();let json='';try{json=JSON.stringify(fresh)}catch(e){}
 if(!json||json!==lastJson){lastJson=json;paint(fresh);try{savedAt=Date.now();if(json.length<1800000)localStorage.setItem(CK,JSON.stringify({savedAt,data:fresh}))}catch(e){ }}
 if(document.getElementById('apPubSync'))badge('✓ Tabela atualizada','ok');
 if(first){first=false;
-try{const visitKey='ap_visit_'+code;if(!sessionStorage.getItem(visitKey)){sessionStorage.setItem(visitKey,'1');db().collection('publicVisits').add({championshipId:code,ownerUid:fresh.ownerUid||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(err=>{sessionStorage.removeItem(visitKey);console.warn('Contador de visitas indisponível; confira regras do Firestore',err)})}}catch(err){console.warn('Contador de visitas indisponível',err)}}
+try{const visitCode=shortCode?rawCode:code;const visitKey='ap_visit_'+visitCode;if(!sessionStorage.getItem(visitKey)){sessionStorage.setItem(visitKey,'1');db().collection('publicVisits').add({championshipId:visitCode,ownerUid:fresh.ownerUid||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(err=>{sessionStorage.removeItem(visitKey);console.warn('Contador de visitas indisponível; confira regras do Firestore',err)})}}catch(err){console.warn('Contador de visitas indisponível',err)}}
 },err=>{console.warn('Atualização pública:',err);fail(err.code==='permission-denied'?'Sem permissão para ler este campeonato.':(err.message||'Falha de conexão.'))});
 }
 if(new URLSearchParams(location.search).has('camp')){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openPublicChampionship);else openPublicChampionship()}
@@ -6748,12 +6755,8 @@ meuCod(u,true).then(function(c){return espelha(u,c).then(function(){return c})})
 (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(l):Promise.reject()).then(function(){T('Link curto copiado: '+l)},function(){if(window.APUI)APUI.avisar('Seu link curto: '+l,'🔗 Link curto')})})
 .catch(function(e){T((e&&e.message)||'Não deu certo agora. Tente de novo.','erro')})}
 window.APLinkCurto={copiar:copiar,meuCod:meuCod,espelha:espelha};
-var ag=0;function sincCurto(u){return meuCod(u,false).then(function(c){if(!c)return null;var ll=db().collection('liveLink').doc(c).set({uid:u,em:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});return Promise.all([espelha(u,c),ll]).then(function(){return c})})}
-function depois(path){var u=uid();if(!u||path!=='publicChampionships/pc-'+u)return;
-clearTimeout(ag);ag=setTimeout(function(){sincCurto(u).catch(function(){T('Tabela salva, mas o link curto não foi atualizado. Salve de novo.','aviso')})},800)}
-window.APLinkCurto.sincronizar=function(){var u=uid();if(!u||!db())return Promise.resolve(null);return sincCurto(u)};
-(function aoEntrar(){try{if(!(window.firebase&&firebase.apps&&firebase.apps.length))return setTimeout(aoEntrar,800);var feito={};
-firebase.auth().onAuthStateChanged(function(us){if(!us||us.isAnonymous||feito[us.uid])return;feito[us.uid]=1;setTimeout(function(){if(uid()===us.uid)sincCurto(us.uid).catch(function(){})},4000)})}catch(e){setTimeout(aoEntrar,1500)}})();
+var ag=0;function depois(path){var u=uid();if(!u||path!=='publicChampionships/pc-'+u)return;var c=null;try{c=localStorage.getItem(K+u)}catch(e){}if(!c)return;
+clearTimeout(ag);ag=setTimeout(function(){espelha(u,c).catch(function(){})},800)}
 function liga(){var f=db();if(!f)return setTimeout(liga,800);var P=Object.getPrototypeOf(f.collection('x').doc('y'));
 ['set','update'].forEach(function(m){var o=P[m];if(typeof o!=='function'||o.__apcurto)return;var n=function(){var self=this,r=o.apply(this,arguments);try{if(r&&r.then)r.then(function(){depois(self.path)},function(){})}catch(e){}return r};
 for(var k in o)try{n[k]=o[k]}catch(e){}n.__apcurto=1;P[m]=n})}
@@ -6856,14 +6859,10 @@ var LIVE=(new URLSearchParams(location.search).get('live')||''),liveUid=uidDe(LI
 function uidLink(){if(liveUid||!LIVE||liveBusca)return liveUid;liveBusca=1;
 try{firebase.firestore().collection('liveLink').doc(LIVE).get().then(function(d){liveUid=(d.exists&&d.data().uid)||'';if(!liveUid)foraDoAr('Link da live não encontrado. Peça o link de novo ao organizador.');desenha()},function(){foraDoAr('Não deu para abrir este link agora.')})}catch(e){liveBusca=0}
 return''}
-var curto={};function uidCurto(c){c=String(c||'');if(!/^[a-z0-9]{6,12}$/.test(c))return'';if(curto[c]!==undefined)return curto[c]||'';curto[c]='';
- var fsx=firebase.firestore(),fim=function(u){curto[c]=u||'';if(u)desenha()};
- try{fsx.collection('liveLink').doc(c).get().then(function(d){var u=d.exists&&d.data().uid;if(u)return fim(u);
-  return fsx.collection('campOwners').doc(c).get().then(function(o){fim(o.exists&&o.data().owner)})}).catch(function(){})}catch(e){}return''}
 function ondeLive(){return document.querySelector('.ppWrap')||document.querySelector('#apx-pubroot')||document.querySelector('body>main')}
 function alvo(){var q=new URLSearchParams(location.search);
 if(LIVE)return{uid:uidLink(),onde:ondeLive()};
-if(q.get('camp'))return{uid:uidDe(q.get('camp'))||uidCurto(q.get('camp')),onde:document.querySelector('.ppWrap')};
+if(q.get('camp'))return{uid:uidDe(q.get('camp')),onde:document.querySelector('.ppWrap')};
 if(q.get('checkin'))return{uid:uidDe(q.get('checkin')),onde:document.querySelector('#apx-pubroot')};
 var pc=document.getElementById('apPcRoot');if(pc&&pc.getClientRects().length){var u=null;try{u=firebase.auth().currentUser}catch(e){}if(u&&!u.isAnonymous)return{uid:u.uid,onde:pc}}
 return{uid:'',onde:null}}
