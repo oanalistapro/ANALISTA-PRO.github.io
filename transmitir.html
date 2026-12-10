@@ -34,7 +34,8 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top
   <p>Transmita a tela do PC (emulador do Free Fire) direto para quem abre a sua tabela. O vídeo sai da sua internet.</p>
   <p id="aviso" role="status" aria-live="polite"></p>
 
-  <section id="tCel" class="card" hidden><h2>📱 No celular, use o app ANALISTA PRO Live</h2><p>Esta página é para transmitir pelo computador.</p></section>
+  <section id="tCel" class="card" hidden><h2>📱 No celular, use o app ANALISTA PRO Live</h2><p>Esta página é para transmitir pelo computador.</p>
+    <ol id="passosApk"><li>Peça ao ANALISTA PRO o arquivo do app <b>ANALISTA PRO Live</b> (.apk) — só Android.</li><li>Abra o arquivo no celular. Se aparecer o aviso, toque em <b>Configurações → Permitir desta fonte</b>.</li><li>Toque em <b>Instalar</b>, abra o app e entre com a <b>mesma conta Google</b>.</li><li>Volte ao ANALISTA PRO, aba <b>🔴 Ao vivo</b>, e toque em <b>TRANSMITIR AGORA</b>.</li></ol></section>
   <section id="tLogin" class="card" hidden><button id="entrar" type="button">Entrar com Google</button></section>
   <section id="tSem" class="card" hidden><h2 id="semT">Sem permissão</h2><p id="semM">Esta conta não está aprovada para transmitir. Peça permissão no painel do ANALISTA PRO.</p>
     <button id="sair" type="button">Sair e trocar de conta</button></section>
@@ -55,16 +56,17 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
 <script>
 /* Configuração pública do Firebase (a mesma do index.html; não é segredo). */
-firebase.initializeApp({apiKey:"AIzaSyAo•••••••••••••••••••••••••••••••",authDomain:"analista-ff.firebaseapp.com",projectId:"analista-ff",storageBucket:"analista-ff.firebasestorage.app",messagingSenderId:"1057472479988",appId:"1:1057472479988:web:39a86ce56880d3641554a1"});
+firebase.initializeApp({apiKey:"COLE_AQUI_A_APIKEY",authDomain:"analista-ff.firebaseapp.com",projectId:"analista-ff",storageBucket:"analista-ff.firebasestorage.app",messagingSenderId:"1057472479988",appId:"1:1057472479988:web:39a86ce56880d3641554a1"});
 </script>
 <script type="module">
 /* v12.18.0 — Transmissor P2P pelo PC. Mesma sinalização do APK: liveSinal/{meuUid}/espectadores/{id}.
    Para cada espectador novo: 1 RTCPeerConnection, oferta (com candidatos, só STUN) → resposta. Sem servidor de vídeo. */
-import { ICE, esperaIce } from './live-player.js?v=12.18.0';
+import { ICE, esperaIce } from './live-player.js?v=12.18.1';
 const $ = (id) => document.getElementById(id), auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
 const KBPS = { '720p': 1500, '480p': 800 }, MAX_MS = 4 * 3600e3, AVISO_MS = MAX_MS - 15 * 60e3, PARADO_MS = 120e3;
 let qual = '720p', fluxo = null, peers = new Map(), desCol = null, desTr = null, desLive = null, limite = 1, upMbps = 0, inicio = 0,
-  rel = 0, monitor = 0, offlineDesde = 0, apertos = 0, noAr = false, campIds = [], ultBytes = 0, ultT = 0;
+  rel = 0, monitor = 0, offlineDesde = 0, apertos = 0, noAr = false, campIds = [], ultBytes = 0, ultT = 0, limOrg = 0;
+const QS = new URLSearchParams(location.search), CAMP_URL = (QS.get('camp') || '').slice(0, 120), NOME_URL = (QS.get('nome') || '').slice(0, 80);
 const aviso = (t) => { $('aviso').textContent = t || ''; };
 const tela = (q) => ['tCel', 'tLogin', 'tSem', 'tLive'].forEach((k) => { $(k).hidden = k !== q; });
 const hms = (s) => [s / 3600, s / 60 % 60, s % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':');
@@ -78,10 +80,13 @@ $('sair').onclick = () => auth.signOut();
 document.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { if (noAr) return; qual = b.dataset.q; document.querySelectorAll('[data-q]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
 
 /* Só transmissor aprovado (liveTransmissores/{uid}, escrito só pelo super admin). As regras conferem de novo em cada escrita. */
-function confere(u) {
+/* v12.18.1: o dono do app (quem as regras deixam listar liveTransmissores) transmite sem pedido e sem limite por organizador. */
+async function confere(u) {
   if (desTr) desTr();
+  const dono = await db.collection('liveTransmissores').limit(1).get().then(() => true, () => false);
+  if (dono) { limOrg = 0; if ($('tLive').hidden) { tela('tLive'); campeonatos(u.uid); } return; }
   desTr = db.collection('liveTransmissores').doc(u.uid).onSnapshot((d) => {
-    const t = d.exists ? d.data() : null;
+    const t = d.exists ? d.data() : null; limOrg = t && t.limite > 0 ? t.limite : 0;
     if (!t || t.status !== 'aprovado') {
       if (noAr) encerra(t && t.status === 'banido' ? 'banido' : 'suspenso');
       tela('tSem'); $('semT').textContent = t && t.status === 'suspenso' ? 'Live suspensa' : 'Sem permissão';
@@ -95,6 +100,7 @@ async function campeonatos(uid) {
   const nomes = ['X-Treino Diário'], ids = ['pc-' + uid];
   try { const d = await db.collection('pcCheckin').doc('pc-' + uid).get(); const x = d.exists ? d.data() : {};
     if (x.treino) nomes[0] = x.treino; (x.checkins || []).forEach((c) => { if (c && c.k) { nomes.push(c.nome || c.k); ids.push('pc-' + uid + '__' + c.k); } }); } catch (e) {}
+  if (CAMP_URL.indexOf('pc-' + uid) === 0) { const i = ids.indexOf(CAMP_URL); if (i > 0) { ids.splice(i, 1); nomes.splice(i, 1); } if (i !== 0) { ids.unshift(CAMP_URL); nomes.unshift(NOME_URL || 'Modalidade aberta'); } }
   campIds = ids; $('camp').innerHTML = nomes.map((n, i) => `<option value="${i}"></option>`).join('');
   [...$('camp').options].forEach((o, i) => { o.textContent = nomes[i]; });
 }
@@ -106,7 +112,7 @@ async function medeUpload(uid) {
   ref.delete().catch(() => {});
   return melhor;
 }
-const calcLimite = () => Math.max(1, Math.floor(upMbps * 0.75 * 1000 / KBPS[qual]));
+const calcLimite = () => { const n = Math.max(1, Math.floor(upMbps * 0.75 * 1000 / KBPS[qual])); return limOrg ? Math.min(n, limOrg) : n; };
 
 $('bt').onclick = () => (noAr ? encerra('parou') : comeca());
 async function comeca() {
