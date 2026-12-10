@@ -20,6 +20,12 @@ export function abrir(box, { dono, titulo, fechar, db: dbOpc }) {
   box.innerHTML = `<div class="aplv-p"><video playsinline autoplay muted></video><div class="aplv-tag"><b>● AO VIVO</b></div><div class="aplv-msg" role="status" aria-live="polite"></div></div>
 <div class="aplv-c"><button type="button" class="aplv-som">🔊 Ativar som</button><button type="button" class="aplv-tela">⛶ Tela cheia</button><button type="button" class="aplv-x" aria-label="Fechar a transmissão">✕ Fechar</button></div>`;
   const v = box.querySelector('video'), msg = box.querySelector('.aplv-msg'), som = box.querySelector('.aplv-som');
+  // v12.18.2: abre ocupando a tela toda (camada fixa) e tenta a tela cheia de verdade, deitada no celular
+  const html = document.documentElement, ovAntes = html.style.overflow;
+  box.classList.add('aplv-cheio'); html.style.overflow = 'hidden';
+  const cheia = () => { const el = box; const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : null;
+    if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); };
+  cheia();
   v.setAttribute('aria-label', 'Transmissão ao vivo' + (titulo ? ': ' + titulo : ''));
   let pc = null, ref = null, des = null, bate = null, prazo = null, volta = null, acabou = false, ligando = false, conectou = false;
   const mostra = (t) => { msg.textContent = t || ''; msg.hidden = !t; };
@@ -72,9 +78,9 @@ export function abrir(box, { dono, titulo, fechar, db: dbOpc }) {
   document.addEventListener('visibilitychange', oculta);
   addEventListener('pagehide', sai);
   som.onclick = () => { v.muted = !v.muted; som.textContent = v.muted ? '🔊 Ativar som' : '🔇 Tirar som'; som.classList.toggle('on', !v.muted); if (!v.muted) v.play().catch(() => {}); };
-  box.querySelector('.aplv-tela').onclick = () => { const el = box.querySelector('.aplv-p'); (document.fullscreenElement ? document.exitFullscreen() : (el.requestFullscreen ? el.requestFullscreen() : v.webkitEnterFullscreen && v.webkitEnterFullscreen()))?.catch?.(() => {}); };
+  box.querySelector('.aplv-tela').onclick = () => { if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; } if (box.requestFullscreen) cheia(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); };
   box.querySelector('.aplv-x').onclick = () => { fechar1(); fechar && fechar(); };
-  function fechar1() { acabou = true; clearTimeout(volta); desliga(); document.removeEventListener('visibilitychange', oculta); removeEventListener('pagehide', sai); }
+  function fechar1() { box.classList.remove('aplv-cheio'); html.style.overflow = ovAntes; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); try { screen.orientation.unlock(); } catch (e) {} acabou = true; clearTimeout(volta); desliga(); document.removeEventListener('visibilitychange', oculta); removeEventListener('pagehide', sai); }
   liga();
   return { fim: (t) => { clearTimeout(volta); fim(t); }, fechar: fechar1, _estado: () => ({ conectou, pc: pc && pc.connectionState }) };
 }
