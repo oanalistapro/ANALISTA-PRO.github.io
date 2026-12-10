@@ -44,10 +44,12 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top
     <label>Campeonato / X-Treino<select id="camp"></select></label>
     <label>Título da live<input id="titulo" maxlength="80" placeholder="X-Treino ao vivo" autocomplete="off"></label>
     <div style="margin-top:10px;font-weight:700;font-size:14px">Qualidade</div>
-    <div class="ops" role="group" aria-label="Qualidade"><button type="button" data-q="1080p" aria-pressed="false">1080p (3 Mbps)</button><button type="button" data-q="720p" class="on" aria-pressed="true">720p (1,5 Mbps)</button><button type="button" data-q="480p" aria-pressed="false">480p (0,8 Mbps)</button></div>
+    <div class="ops" role="group" aria-label="Qualidade máxima"><button type="button" data-q="2160p60" aria-pressed="false">4K (testa a internet)</button><button type="button" data-q="1080p60" class="on" aria-pressed="true">1080p60</button><button type="button" data-q="720p60" aria-pressed="false">720p60</button><button type="button" data-q="480p30" aria-pressed="false">480p (economia)</button></div>
+    <p>A qualidade se ajusta sozinha à sua internet e ao número de pessoas. <b>120 fps</b> liga sozinho quando a tela, o PC e a internet aguentam.</p>
     <p>Na janela do navegador, marque <b>"Compartilhar áudio"</b> para enviar o som (Chrome/Edge no Windows). Sem isso, vai só a imagem.</p>
     <button id="bt" type="button">🔴 TRANSMITIR</button>
     <div class="num"><div><b id="nEsp">0</b><span>espectadores<br>(máx. <span id="nMax">—</span>)</span></div><div><b id="nUp">—</b><span>upload usado</span></div><div><b id="nTempo">00:00:00</b><span>no ar</span></div></div>
+    <div class="num" style="grid-template-columns:1fr 2fr"><div><b id="nQ">—</b><span>qualidade agora</span></div><div><b id="n120" style="font-size:14px">—</b><span>120 fps</span></div></div>
     <video id="prev" muted playsinline autoplay aria-label="Prévia do que está sendo transmitido"></video>
   </section>
 </main>
@@ -61,10 +63,13 @@ firebase.initializeApp({apiKey:"COLE_AQUI_A_APIKEY",authDomain:"analista-ff.fire
 <script type="module">
 /* v12.18.0 — Transmissor P2P pelo PC. Mesma sinalização do APK: liveSinal/{meuUid}/espectadores/{id}.
    Para cada espectador novo: 1 RTCPeerConnection, oferta (com candidatos, só STUN) → resposta. Sem servidor de vídeo. */
-import { ICE, esperaIce } from './live-player.js?v=12.18.4';
+import { ICE, esperaIce } from './live-player.js?v=12.20.0';
 const $ = (id) => document.getElementById(id), auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-const KBPS = { '1080p': 3000, '720p': 1500, '480p': 800 }, ALT = { '1080p': 1080, '720p': 720, '480p': 480 }, MAX_MS = 4 * 3600e3, AVISO_MS = MAX_MS - 15 * 60e3, PARADO_MS = 120e3;
-let qual = '720p', fluxo = null, peers = new Map(), desCol = null, desTr = null, desLive = null, limite = 1, upMbps = 0, inicio = 0,
+// v12.20.0: escada de qualidade (desce/sobe sozinha a cada 2 s conforme upload, perda de pacotes e nº de espectadores)
+const NIV = { '2160p60': { h: 2160, fps: 60, kbps: 20000 }, '1080p120': { h: 1080, fps: 120, kbps: 11000 }, '1080p60': { h: 1080, fps: 60, kbps: 7000 },
+  '720p60': { h: 720, fps: 60, kbps: 4000 }, '720p30': { h: 720, fps: 30, kbps: 2500 }, '480p30': { h: 480, fps: 30, kbps: 1000 } };
+const ORDEM = ['2160p60', '1080p120', '1080p60', '720p60', '720p30', '480p30'], MAX_MS = 4 * 3600e3, AVISO_MS = MAX_MS - 15 * 60e3, PARADO_MS = 120e3;
+let qual = '1080p60', atual = '1080p60', degrau = 0, folga = 0, capH = 1080, telaHz = 60, capFps = 0, quadros = 0, fpsEnv = 0, encFraco = 0, motivo120 = 'medindo…', aviso4k = '', h264 = false, fluxo = null, peers = new Map(), desCol = null, desTr = null, desLive = null, limite = 1, upMbps = 0, inicio = 0,
   rel = 0, monitor = 0, offlineDesde = 0, apertos = 0, noAr = false, campIds = [], ultBytes = 0, ultT = 0, limOrg = 0;
 const QS = new URLSearchParams(location.search), CAMP_URL = (QS.get('camp') || '').slice(0, 120), NOME_URL = (QS.get('nome') || '').slice(0, 80);
 const aviso = (t) => { $('aviso').textContent = t || ''; };
@@ -112,7 +117,49 @@ async function medeUpload(uid) {
   ref.delete().catch(() => {});
   return melhor;
 }
-const calcLimite = () => { const n = Math.max(1, Math.floor(upMbps * 0.75 * 1000 / KBPS[qual])); return limOrg ? Math.min(n, limOrg) : n; };
+// limite de pessoas: o quanto cabe na menor qualidade (a qualidade desce sozinha quando entra mais gente)
+const calcLimite = () => { const n = Math.max(1, Math.floor(upMbps * 0.75 * 1000 / NIV['480p30'].kbps)); return limOrg ? Math.min(n, limOrg) : n; };
+const pode120 = () => !motivo120;
+function escolhe() {
+  const n = Math.max(1, ativos() || peers.size), orc = upMbps * 750;
+  let c = ORDEM.slice(ORDEM.indexOf(qual)); if (qual === '1080p60') c.unshift('1080p120');
+  c = c.filter((q) => q !== '1080p120' || pode120());
+  let i = c.findIndex((q) => NIV[q].kbps * n <= orc); if (i < 0) i = c.length - 1;
+  i = Math.min(c.length - 1, i + degrau);
+  aviso4k = qual === '2160p60' && c[i] !== '2160p60' ? `Sua internet não aguenta 4K para ${n} pessoa${n > 1 ? 's' : ''} — usando ${c[i]}.` : '';
+  return c[i];
+}
+function trocaNivel() { const q = escolhe(); if (q !== atual) { atual = q; peers.forEach(aplica); } if (aviso4k) aviso(aviso4k); }
+function nivelPara(p) { const n = NIV[atual], f = Math.min(n.fps, p.hz || 60); return { fps: f, h: n.h, kbps: f < n.fps ? Math.round(n.kbps * 0.65) : n.kbps }; }
+function aplica(p) {
+  const k = nivelPara(p);
+  p.pc.getSenders().forEach((s) => { if (!s.track || s.track.kind !== 'video') return; const prm = s.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+    prm.encodings.forEach((e) => { e.maxBitrate = k.kbps * 1000; e.maxFramerate = k.fps; e.scaleResolutionDownBy = Math.max(1, capH / k.h); });
+    prm.degradationPreference = 'maintain-framerate'; s.setParameters(prm).catch(() => {}); });
+}
+// H.264 com aceleração de hardware quando o PC tem (mediaCapabilities diz se é "powerEfficient"); senão fica o padrão do navegador
+async function temH264() {
+  try { const r = await navigator.mediaCapabilities.encodingInfo({ type: 'webrtc', video: { contentType: 'video/H264', width: 1920, height: 1080, bitrate: 7e6, framerate: 60 } });
+    return !!(r && r.supported && r.powerEfficient); } catch (e) { return false; }
+}
+function preferH264(pc) {
+  if (!h264) return;
+  try { const tr = pc.getTransceivers().find((t) => t.sender && t.sender.track && t.sender.track.kind === 'video'); if (!tr || !tr.setCodecPreferences) return;
+    const cs = (RTCRtpReceiver.getCapabilities('video') || {}).codecs || []; const h = cs.filter((c) => /h264/i.test(c.mimeType)); if (!h.length) return;
+    tr.setCodecPreferences(h.concat(cs.filter((c) => !/h264/i.test(c.mimeType)))); } catch (e) {}
+}
+function medeTelaHz() { return new Promise((ok) => { let n = 0, t0 = 0; const f = (t) => { if (!t0) t0 = t; n++; if (t - t0 < 700) return requestAnimationFrame(f); ok(Math.round((n - 1) * 1000 / (t - t0))); }; requestAnimationFrame(f); setTimeout(() => ok(60), 1500); }); }
+function contaQuadros() { const v = $('prev'); if (!v.requestVideoFrameCallback) return; const f = () => { quadros++; if (fluxo) v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
+function razao120() {
+  const n = Math.max(1, ativos() || peers.size);
+  if (qual !== '1080p60' && qual !== '2160p60') return 'qualidade máxima escolhida abaixo de 1080p';
+  if (telaHz < 110) return 'tela de ' + telaHz + ' Hz (precisa de 120 Hz)';
+  if (capFps && capFps < 100) return 'a captura entrega só ' + capFps + ' fps (tela ou jogo em ' + (capFps > 70 ? 90 : 60) + ')';
+  if (!capFps) return 'medindo…';
+  if (encFraco >= 3) return 'o PC não segura 120 fps (caiu abaixo de 100) — ficou em 60';
+  if (upMbps * 750 < NIV['1080p120'].kbps * n) return 'internet não aguenta 120 fps para ' + n + ' pessoa' + (n > 1 ? 's' : '');
+  return '';
+}
 
 $('bt').onclick = () => (noAr ? encerra('parou') : comeca());
 async function comeca() {
@@ -121,8 +168,13 @@ async function comeca() {
     upMbps = await medeUpload(u.uid); limite = calcLimite();
     const cel = navigator.connection && navigator.connection.type === 'cellular' ? ' Use Wi-Fi para mais espectadores.' : '';
     aviso(`Upload medido: ${upMbps.toFixed(1)} Mbps → até ${limite} espectador(es) em ${qual}.${cel} Escolha a tela ou a janela do emulador…`);
-    const [w, h] = { '1080p': [1920, 1080], '720p': [1280, 720], '480p': [854, 480] }[qual];
-    fluxo = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30, max: 30 } }, audio: true, systemAudio: 'include', selfBrowserSurface: 'exclude' });
+    if (qual === '2160p60' && upMbps * 750 < NIV['2160p60'].kbps) { aviso('Sua internet não aguenta 4K nem para 1 pessoa — usando 1080p60.'); qual = '1080p60'; }
+    [telaHz, h264] = await Promise.all([medeTelaHz(), temH264()]);
+    const [w, h] = qual === '2160p60' ? [3840, 2160] : NIV[qual].h >= 1080 ? [1920, 1080] : NIV[qual].h >= 720 ? [1280, 720] : [854, 480];
+    fluxo = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: telaHz >= 110 && h >= 1080 ? 120 : 60 } }, audio: true, systemAudio: 'include', selfBrowserSurface: 'exclude' });
+    capH = fluxo.getVideoTracks()[0].getSettings().height || h;
+    if (qual === '2160p60' && capH < 2000) { aviso('Esta tela/janela não captura em 4K — usando 1080p60.'); qual = '1080p60'; }
+    capFps = 0; quadros = 0; encFraco = 0; degrau = 0; folga = 0; motivo120 = razao120(); atual = escolhe(); contaQuadros();
     fluxo.getVideoTracks()[0].contentHint = 'motion';
     fluxo.getVideoTracks()[0].onended = () => encerra('parou');
     $('prev').srcObject = fluxo;
@@ -135,7 +187,7 @@ async function comeca() {
     noAr = true; inicio = Date.now(); $('bt').textContent = '■ PARAR'; $('nMax').textContent = limite; $('bt').disabled = false;
     desLive = db.collection('lives').doc(u.uid).onSnapshot((d) => { const x = d.data(); if (noAr && x && x.status === 'off') encerra(x.motivo || 'encerrada_pelo_admin', true); });
     desCol = db.collection('liveSinal').doc(u.uid).collection('espectadores').onSnapshot((sn) => sn.docChanges().forEach((c) => sinal(c, u.uid)), () => {});
-    rel = setInterval(relogio, 1000); monitor = setInterval(() => vigia(u.uid), 5000);
+    rel = setInterval(relogio, 1000); monitor = setInterval(() => vigia(u.uid), 2000);
   } catch (e) {
     $('bt').disabled = false; parar();
     aviso(e && e.name === 'NotAllowedError' ? 'Você cancelou a escolha da tela.' : e && e.code === 'permission-denied' ? 'Sem permissão para transmitir.' : 'Não deu para começar: ' + (e && (e.message || e.code)));
@@ -150,9 +202,9 @@ async function sinal(c, uid) {
     if (x.offer || x.estado) return;                       // conexão antiga já atendida
     if (peers.size >= limite) { ref.update({ estado: 'cheia', vistoT: FV.serverTimestamp() }).catch(() => {}); return; }
     const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' });
-    p = { pc, ref, ok: false, visto: Date.now(), resp: false, desde: Date.now() }; peers.set(id, p);
+    p = { pc, ref, ok: false, visto: Date.now(), resp: false, desde: Date.now(), hz: Math.min(240, Math.max(24, +x.hz || 60)) }; peers.set(id, p);
     fluxo.getTracks().forEach((t) => pc.addTrack(t, fluxo));
-    pc.getSenders().forEach((s) => { if (s.track && s.track.kind === 'video') bitrate(s); });
+    preferH264(pc); trocaNivel(); aplica(p);   // cada espectador recebe no máximo o fps da tela dele (60 Hz → 60 fps)
     pc.onconnectionstatechange = () => { const st = pc.connectionState; p.ok = st === 'connected'; if (st === 'failed' || st === 'closed') { fecha(id); ref.delete().catch(() => {}); } conta(); };
     try {
       await pc.setLocalDescription(await pc.createOffer()); await esperaIce(pc);
@@ -163,41 +215,39 @@ async function sinal(c, uid) {
   if (x.vistoV && x.vistoV.toMillis) p.visto = Math.max(p.visto, x.vistoV.toMillis());
   if (x.answer && !p.resp) { p.resp = true; p.pc.setRemoteDescription({ type: 'answer', sdp: x.answer }).catch(() => fecha(id)); }
 }
-function bitrate(s) {
-  const prm = s.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
-  const hCap = (fluxo && fluxo.getVideoTracks()[0] && fluxo.getVideoTracks()[0].getSettings().height) || ALT[qual];
-  prm.encodings.forEach((e) => { e.maxBitrate = KBPS[qual] * 1000; e.maxFramerate = 30; e.scaleResolutionDownBy = Math.max(1, hCap / ALT[qual]); });
-  prm.degradationPreference = 'maintain-resolution';   // v12.18.2: imagem nítida (a internet apertada derruba a qualidade em degraus, abaixo)
-  s.setParameters(prm).catch(() => {});
-}
 function fecha(id) { const p = peers.get(id); if (!p) return; peers.delete(id); try { p.pc.close(); } catch (e) {} conta(); }
 function conta() { $('nEsp').textContent = ativos(); }
 function relogio() {
   const t = Date.now() - inicio; $('nTempo').textContent = hms(t / 1000);
   if (t >= MAX_MS) encerra('duracao_max'); else if (t >= AVISO_MS && t < AVISO_MS + 1000) aviso('A live encerra sozinha em 15 min (limite de 4 h).');
 }
-/* A cada 5 s: upload usado, conexões paradas (> 2 min sem sinal do espectador), aperto de banda (→ 480p) e queda de internet (60 s). */
+/* A cada 2 s: upload usado, fps real, conexões paradas (> 2 min), aperto de banda/perda de pacotes (desce um degrau), folga (sobe) e queda de internet (60 s). */
 async function vigia(uid) {
-  let bytes = 0, aperto = 0, vivos = 0;
+  let bytes = 0, aperto = 0, vivos = 0, fpsSoma = 0, fpsN = 0, em120 = 0, fps120 = 0;
   for (const [id, p] of peers) {
     if (Date.now() - p.visto > PARADO_MS) { fecha(id); p.ref.delete().catch(() => {}); continue; }
     try {
-      let banda = null; (await p.pc.getStats()).forEach((r) => { if (r.type === 'outbound-rtp') bytes += r.bytesSent || 0;
+      let banda = null, perda = 0, f = 0;
+      (await p.pc.getStats()).forEach((r) => {
+        if (r.type === 'outbound-rtp' && r.kind !== 'audio') { bytes += r.bytesSent || 0; f = r.framesPerSecond || 0; } else if (r.type === 'outbound-rtp') bytes += r.bytesSent || 0;
+        if (r.type === 'remote-inbound-rtp' && r.kind === 'video' && r.fractionLost != null) perda = r.fractionLost;
         if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded' && r.availableOutgoingBitrate != null) banda = r.availableOutgoingBitrate; });
-      // estimativa de banda do próprio WebRTC para este espectador; abaixo de 80% do bitrate pedido = internet apertada
-      if (p.ok && banda != null && Date.now() - p.desde > 30e3) { vivos++; if (banda < KBPS[qual] * 1000 * 0.8) aperto++; }
+      if (p.ok && f) { fpsSoma += f; fpsN++; if (nivelPara(p).fps >= 100) { em120++; fps120 += f; } }
+      // banda estimada pelo WebRTC abaixo de 80% do pedido, ou mais de 5% de pacotes perdidos = internet apertada (só depois de 20 s de conexão)
+      if (p.ok && Date.now() - p.desde > 20e3) { vivos++; if ((banda != null && banda < nivelPara(p).kbps * 1000 * 0.8) || perda > 0.05) aperto++; }
     } catch (e) {}
   }
-  const agora = performance.now(); if (ultT) { const mbps = Math.max(0, (bytes - ultBytes) * 8 / ((agora - ultT) / 1000) / 1e6); $('nUp').textContent = mbps.toFixed(1) + ' Mbps'; } ultBytes = bytes; ultT = agora;
-  // metade ou mais dos espectadores com banda apertada por 15 s seguidos (só conta depois de 30 s de conexão, quando o WebRTC já subiu o bitrate): cai para 480p
-  apertos = vivos && aperto * 2 >= vivos ? apertos + 1 : 0;
-  const prox = { '1080p': '720p', '720p': '480p' }[qual];
-  if (prox && apertos >= 3) {
-    qual = prox; apertos = 0; limite = calcLimite(); $('nMax').textContent = limite;
-    const hCap = (fluxo && fluxo.getVideoTracks()[0] && fluxo.getVideoTracks()[0].getSettings().height) || ALT[qual], esc = Math.max(1, hCap / ALT[qual]);
-    peers.forEach((p) => p.pc.getSenders().forEach((s) => { if (s.track && s.track.kind === 'video') { const prm = s.getParameters(); (prm.encodings || []).forEach((e) => { e.maxBitrate = KBPS[qual] * 1000; e.scaleResolutionDownBy = esc; }); s.setParameters(prm).catch(() => {}); } }));
-    aviso('Sua internet apertou: a live passou para ' + qual + '.');
-  }
+  const agora = performance.now(); if (ultT) { const s = (agora - ultT) / 1000; $('nUp').textContent = Math.max(0, (bytes - ultBytes) * 8 / s / 1e6).toFixed(1) + ' Mbps'; capFps = Math.round(quadros / s); } ultBytes = bytes; ultT = agora; quadros = 0;
+  fpsEnv = fpsN ? Math.round(fpsSoma / fpsN) : 0;
+  // 120 fps: se o envio cair abaixo de 100 fps por ~6 s, volta sozinho para 60
+  if (em120) encFraco = fps120 / em120 < 100 ? encFraco + 1 : 0;
+  motivo120 = razao120();
+  apertos = vivos && aperto * 2 >= vivos ? apertos + 1 : 0; folga = vivos && !aperto ? folga + 1 : 0;
+  if (apertos >= 3) { apertos = 0; folga = 0; degrau = Math.min(5, degrau + 1); const antes = atual; trocaNivel(); if (atual !== antes) aviso('Sua internet apertou: a live passou para ' + atual + '.'); }
+  else if (folga >= 10 && degrau > 0) { folga = 0; degrau--; trocaNivel(); }
+  else trocaNivel();
+  $('nQ').textContent = atual + (fpsEnv ? ' · ' + fpsEnv + ' fps' : '');
+  $('n120').textContent = pode120() ? (atual === '1080p120' ? '✅ 120 fps ativo' : '✅ pronto (sobe quando a internet deixar)') : 'em 60: ' + motivo120;
   if (!navigator.onLine) { offlineDesde = offlineDesde || Date.now(); aviso('Internet caiu. Reconectando…'); if (Date.now() - offlineDesde > 60e3) encerra('sem_internet'); }
   else if (offlineDesde) { offlineDesde = 0; aviso(''); }
 }
@@ -217,7 +267,7 @@ async function encerra(motivo, jaOff) {
 }
 addEventListener('beforeunload', (e) => { if (noAr) { e.preventDefault(); e.returnValue = ''; } });
 addEventListener('pagehide', () => { if (noAr) encerra('parou'); });
-window.__APLiveT = { estado: () => ({ noAr, limite, upMbps, qual, peers: peers.size, ativos: ativos() }), setLimite: (n) => { limite = n; } };
+window.__APLiveT = { estado: () => ({ noAr, limite, upMbps, qual, atual, fpsEnv, capFps, telaHz, motivo120, aviso4k, h264, peers: peers.size, ativos: ativos() }), setUp: (m) => { upMbps = m; limite = calcLimite(); $('nMax').textContent = limite; }, setLimite: (n) => { limite = n; } };
 </script>
 </body>
 </html>
