@@ -1,4 +1,4 @@
-/* v12.18.0 — ANALISTA PRO Live: painel "🔴 Lives — Admin" (sem Worker). Carregado só quando as regras deixam a conta listar
+-/* v12.18.1 (limite por organizador; iniciar/faz exportados para a aba Ao vivo) — v12.18.0 — ANALISTA PRO Live: painel "🔴 Lives — Admin" (sem Worker). Carregado só quando as regras deixam a conta listar
    liveTransmissores (só o super admin). Cada escrita é conferida de novo pelas regras do Firestore. Nenhum segredo aqui. */
 let caixa = null, db = null, FV = null, eu = '', dados = null, tim = 0;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +22,7 @@ const CSS = `#aplvAdm{position:fixed;inset:0;z-index:2147483000;background:rgba(
 #aplvAdm .msg{min-height:20px;color:#ffe66d;font-weight:700;margin:6px 0}`;
 
 function linha(t) {
-  return `<div class="it"><p><b>${esc(t.nome || 'Organizador')}</b> · ${esc(t.camp || '')} <span class="st ${esc(t.status)}">${esc(t.status)}</span></p>
+  return `<div class="it"><p><b>${esc(t.nome || 'Organizador')}</b> · ${esc(t.camp || '')} <span class="st ${esc(t.status)}">${esc(t.status)}</span>${t.limite ? ` · até ${esc(t.limite)} espectadores` : ''}</p>
   ${t.motivo ? `<p>Motivo: ${esc(t.motivo)}</p>` : ''}
   <div class="bt">${t.status === 'aprovado' ? `<button class="no" data-a="suspender" data-u="${esc(t.uid)}">Suspender</button>` : `<button data-a="reativar" data-u="${esc(t.uid)}">Reativar</button>`}
   ${t.status !== 'banido' ? `<button class="no" data-a="banir" data-u="${esc(t.uid)}">Banir</button>` : ''}</div></div>`;
@@ -50,12 +50,13 @@ async function carrega() {
 const log = (tipo, alvo, detalhe) => db.collection('liveLogs').add({ tipo, alvo, por: eu, detalhe: String(detalhe || '').slice(0, 300), em: FV.serverTimestamp() }).catch(() => {});
 const desliga = (uid, motivo) => db.collection('lives').doc(uid).get().then((d) => d.exists && d.data().status === 'live'
   ? db.collection('lives').doc(uid).update({ status: 'off', fim: FV.serverTimestamp(), motivo }) : null);
-async function faz(a, uid, motivo) {
+export function iniciar(op) { db = op.db; FV = op.FV; eu = op.uid; }
+export async function faz(a, uid, motivo, limite) {
   const ts = FV.serverTimestamp();
   if (a === 'aprovar') {
     const s = await db.collection('liveSolicitacoes').doc(uid).get(); const x = s.exists ? s.data() : null;
     if (!x || !x.aceiteRegras || !x.aceiteEm) throw Object.assign(new Error('sem_pedido'), { code: 'sem_pedido' });
-    await db.collection('liveTransmissores').doc(uid).set({ status: 'aprovado', nome: String(x.nome || '').slice(0, 60), camp: String(x.campeonato || '').slice(0, 80), aceiteEm: x.aceiteEm, aprovadoEm: ts, motivo: '', atualizadoEm: ts });
+    await db.collection('liveTransmissores').doc(uid).set({ status: 'aprovado', nome: String(x.nome || '').slice(0, 60), camp: String(x.campeonato || '').slice(0, 80), aceiteEm: x.aceiteEm, aprovadoEm: ts, motivo: '', atualizadoEm: ts, limite: Math.min(200, Math.max(1, parseInt(limite, 10) || 20)) });
     await db.collection('liveSolicitacoes').doc(uid).update({ status: 'aprovado', analisadoEm: ts });
   } else if (a === 'recusar') {
     await db.collection('liveSolicitacoes').doc(uid).update({ status: 'recusado', motivo: String(motivo || 'Pedido recusado.').slice(0, 200), recusadoEm: ts, analisadoEm: ts });
@@ -69,14 +70,15 @@ async function faz(a, uid, motivo) {
 function msg(t) { caixa.querySelector('.msg').textContent = t || ''; }
 async function acao(a, el) {
   const uid = el.dataset.u; let motivo = '';
-  if (a === 'assistir') { const c = el.dataset.c; window.open(c ? `${location.pathname}?camp=${encodeURIComponent(c)}` : location.pathname, '_blank', 'noopener'); return; }
+  if (a === 'assistir') { const c = uid ? 'pc-' + uid : ''; window.open(c ? `${location.pathname}?camp=${encodeURIComponent(c)}` : location.pathname, '_blank', 'noopener'); return; }
+  if (a === 'aprovar') { const l = prompt('Limite de espectadores deste organizador (1 a 200):', '20'); if (l == null) return; motivo = ''; el.dataset.lim = l; }
   if (a === 'recusar' || a === 'suspender' || a === 'banir') {
     const m = prompt(a === 'recusar' ? 'Motivo da recusa:' : 'Motivo (o organizador vê):', ''); if (m == null) return; motivo = m;
     if (a === 'banir' && !confirm('Banir de vez esta conta? Ela não poderá mais transmitir.')) return;
   } else if (a === 'parar-todas') { if (!confirm('Parar TODAS as lives agora?')) return; }
   else if (a === 'encerrar') { if (!confirm('Encerrar esta live agora?')) return; }
   el.disabled = true; msg('Enviando…');
-  try { await faz(a, uid, motivo); msg('Feito.'); } catch (e) { msg(ERROS[e.code] || ERROS[e.message] || 'Erro: ' + e.message); }
+  try { await faz(a, uid, motivo, el.dataset.lim); msg('Feito.'); } catch (e) { msg(ERROS[e.code] || ERROS[e.message] || 'Erro: ' + e.message); }
   await carrega();
 }
 function fechar() { clearInterval(tim); if (caixa) caixa.remove(); caixa = null; document.removeEventListener('keydown', tecla); }
