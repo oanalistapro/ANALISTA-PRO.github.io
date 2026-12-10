@@ -44,7 +44,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top
     <label>Campeonato / X-Treino<select id="camp"></select></label>
     <label>Título da live<input id="titulo" maxlength="80" placeholder="X-Treino ao vivo" autocomplete="off"></label>
     <div style="margin-top:10px;font-weight:700;font-size:14px">Qualidade</div>
-    <div class="ops" role="group" aria-label="Qualidade"><button type="button" data-q="720p" class="on" aria-pressed="true">720p (1,5 Mbps)</button><button type="button" data-q="480p" aria-pressed="false">480p (0,8 Mbps)</button></div>
+    <div class="ops" role="group" aria-label="Qualidade"><button type="button" data-q="1080p" aria-pressed="false">1080p (3 Mbps)</button><button type="button" data-q="720p" class="on" aria-pressed="true">720p (1,5 Mbps)</button><button type="button" data-q="480p" aria-pressed="false">480p (0,8 Mbps)</button></div>
     <p>Na janela do navegador, marque <b>"Compartilhar áudio"</b> para enviar o som (Chrome/Edge no Windows). Sem isso, vai só a imagem.</p>
     <button id="bt" type="button">🔴 TRANSMITIR</button>
     <div class="num"><div><b id="nEsp">0</b><span>espectadores<br>(máx. <span id="nMax">—</span>)</span></div><div><b id="nUp">—</b><span>upload usado</span></div><div><b id="nTempo">00:00:00</b><span>no ar</span></div></div>
@@ -61,9 +61,9 @@ firebase.initializeApp({apiKey:"COLE_AQUI_A_APIKEY",authDomain:"analista-ff.fire
 <script type="module">
 /* v12.18.0 — Transmissor P2P pelo PC. Mesma sinalização do APK: liveSinal/{meuUid}/espectadores/{id}.
    Para cada espectador novo: 1 RTCPeerConnection, oferta (com candidatos, só STUN) → resposta. Sem servidor de vídeo. */
-import { ICE, esperaIce } from './live-player.js?v=12.18.2';
+import { ICE, esperaIce } from './live-player.js?v=12.18.3';
 const $ = (id) => document.getElementById(id), auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-const KBPS = { '720p': 1500, '480p': 800 }, MAX_MS = 4 * 3600e3, AVISO_MS = MAX_MS - 15 * 60e3, PARADO_MS = 120e3;
+const KBPS = { '1080p': 3000, '720p': 1500, '480p': 800 }, ALT = { '1080p': 1080, '720p': 720, '480p': 480 }, MAX_MS = 4 * 3600e3, AVISO_MS = MAX_MS - 15 * 60e3, PARADO_MS = 120e3;
 let qual = '720p', fluxo = null, peers = new Map(), desCol = null, desTr = null, desLive = null, limite = 1, upMbps = 0, inicio = 0,
   rel = 0, monitor = 0, offlineDesde = 0, apertos = 0, noAr = false, campIds = [], ultBytes = 0, ultT = 0, limOrg = 0;
 const QS = new URLSearchParams(location.search), CAMP_URL = (QS.get('camp') || '').slice(0, 120), NOME_URL = (QS.get('nome') || '').slice(0, 80);
@@ -121,7 +121,7 @@ async function comeca() {
     upMbps = await medeUpload(u.uid); limite = calcLimite();
     const cel = navigator.connection && navigator.connection.type === 'cellular' ? ' Use Wi-Fi para mais espectadores.' : '';
     aviso(`Upload medido: ${upMbps.toFixed(1)} Mbps → até ${limite} espectador(es) em ${qual}.${cel} Escolha a tela ou a janela do emulador…`);
-    const [w, h] = qual === '720p' ? [1280, 720] : [854, 480];
+    const [w, h] = { '1080p': [1920, 1080], '720p': [1280, 720], '480p': [854, 480] }[qual];
     fluxo = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30, max: 30 } }, audio: true, systemAudio: 'include', selfBrowserSurface: 'exclude' });
     fluxo.getVideoTracks()[0].contentHint = 'motion';
     fluxo.getVideoTracks()[0].onended = () => encerra('parou');
@@ -165,8 +165,9 @@ async function sinal(c, uid) {
 }
 function bitrate(s) {
   const prm = s.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
-  prm.encodings.forEach((e) => { e.maxBitrate = KBPS[qual] * 1000; e.maxFramerate = 30; });
-  prm.degradationPreference = 'maintain-framerate';
+  const hCap = (fluxo && fluxo.getVideoTracks()[0] && fluxo.getVideoTracks()[0].getSettings().height) || ALT[qual];
+  prm.encodings.forEach((e) => { e.maxBitrate = KBPS[qual] * 1000; e.maxFramerate = 30; e.scaleResolutionDownBy = Math.max(1, hCap / ALT[qual]); });
+  prm.degradationPreference = 'maintain-resolution';   // v12.18.2: imagem nítida (a internet apertada derruba a qualidade em degraus, abaixo)
   s.setParameters(prm).catch(() => {});
 }
 function fecha(id) { const p = peers.get(id); if (!p) return; peers.delete(id); try { p.pc.close(); } catch (e) {} conta(); }
@@ -190,10 +191,12 @@ async function vigia(uid) {
   const agora = performance.now(); if (ultT) { const mbps = Math.max(0, (bytes - ultBytes) * 8 / ((agora - ultT) / 1000) / 1e6); $('nUp').textContent = mbps.toFixed(1) + ' Mbps'; } ultBytes = bytes; ultT = agora;
   // metade ou mais dos espectadores com banda apertada por 15 s seguidos (só conta depois de 30 s de conexão, quando o WebRTC já subiu o bitrate): cai para 480p
   apertos = vivos && aperto * 2 >= vivos ? apertos + 1 : 0;
-  if (qual === '720p' && apertos >= 3) {
-    qual = '480p'; limite = calcLimite(); $('nMax').textContent = limite;
-    peers.forEach((p) => p.pc.getSenders().forEach((s) => { if (s.track && s.track.kind === 'video') { const prm = s.getParameters(); (prm.encodings || []).forEach((e) => { e.maxBitrate = KBPS['480p'] * 1000; e.scaleResolutionDownBy = 1.5; }); s.setParameters(prm).catch(() => {}); } }));
-    aviso('Sua internet apertou: a live passou para 480p.');
+  const prox = { '1080p': '720p', '720p': '480p' }[qual];
+  if (prox && apertos >= 3) {
+    qual = prox; apertos = 0; limite = calcLimite(); $('nMax').textContent = limite;
+    const hCap = (fluxo && fluxo.getVideoTracks()[0] && fluxo.getVideoTracks()[0].getSettings().height) || ALT[qual], esc = Math.max(1, hCap / ALT[qual]);
+    peers.forEach((p) => p.pc.getSenders().forEach((s) => { if (s.track && s.track.kind === 'video') { const prm = s.getParameters(); (prm.encodings || []).forEach((e) => { e.maxBitrate = KBPS[qual] * 1000; e.scaleResolutionDownBy = esc; }); s.setParameters(prm).catch(() => {}); } }));
+    aviso('Sua internet apertou: a live passou para ' + qual + '.');
   }
   if (!navigator.onLine) { offlineDesde = offlineDesde || Date.now(); aviso('Internet caiu. Reconectando…'); if (Date.now() - offlineDesde > 60e3) encerra('sem_internet'); }
   else if (offlineDesde) { offlineDesde = 0; aviso(''); }
