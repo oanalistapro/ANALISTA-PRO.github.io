@@ -9,7 +9,7 @@ const MSG = {
   rede: 'Sua rede não permite assistir. Tente no Wi-Fi.', caiu: 'A conexão caiu. Reconectando…',
   pausa: 'Pausado para economizar internet. Volte para esta aba para continuar.', erro: 'Não foi possível conectar. Tentando de novo…',
 };
-const idNovo = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, (b) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[b % 62]).join('') + 'v'; };
+const idNovo = () => { const a = new Uint8Array(27); crypto.getRandomValues(a); return Array.from(a, (b) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[b % 62]).join('') + 'v'; };
 export function esperaIce(pc, ms = 3000) {
   return new Promise((ok) => { if (pc.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, ms);
     pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
