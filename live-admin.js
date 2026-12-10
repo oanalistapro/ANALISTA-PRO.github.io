@@ -1,4 +1,4 @@
--/* v12.18.1 (limite por organizador; iniciar/faz exportados para a aba Ao vivo) — v12.18.0 — ANALISTA PRO Live: painel "🔴 Lives — Admin" (sem Worker). Carregado só quando as regras deixam a conta listar
+/* v12.18.1 (limite por organizador; iniciar/faz exportados para a aba Ao vivo) — v12.18.0 — ANALISTA PRO Live: painel "🔴 Lives — Admin" (sem Worker). Carregado só quando as regras deixam a conta listar
    liveTransmissores (só o super admin). Cada escrita é conferida de novo pelas regras do Firestore. Nenhum segredo aqui. */
 let caixa = null, db = null, FV = null, eu = '', dados = null, tim = 0;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
